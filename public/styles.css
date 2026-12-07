@@ -294,9 +294,10 @@ progress::-moz-progress-bar { background: var(--rust); border-radius: 20px; }
   text-shadow: 4px 5px #201122;
 }
 .finish-panel .message-title { font-size: clamp(48px, 7.3vw, 96px); }
+.finish-panel .message-title:focus { outline: none; }
 .finish-panel .panel-copy { margin-bottom: 12px; }
 .finish-score {
-  margin: 0 0 21px;
+  margin: 0;
   color: #ffcd99;
   font: 700 12px/1.4 var(--mono);
   letter-spacing: .025em;

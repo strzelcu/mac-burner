@@ -15,7 +15,7 @@
   <body>
     <header class="masthead">
       <div class="page-width masthead-inner">
-        <a class="brand" href="./" aria-label="MacBurner home">
+        <a class="brand" id="brand" href="./" aria-label="MacBurner home">
           <span class="brand-mark" aria-hidden="true"><span class="icon icon-flame"></span></span>
           <span>MACBURNER</span>
         </a>
@@ -103,19 +103,15 @@
             </section>
 
             <section class="panel message-panel finish-panel" id="finished-panel" aria-labelledby="finished-heading" hidden>
-              <p class="eyebrow"><span aria-hidden="true"></span> Both levels cleared</p>
-              <h2 id="finished-heading" class="message-title">Stop playing <span>and go running.</span></h2>
-              <p class="panel-copy">Your sneakers say it’s their turn.</p>
+              <h2 id="finished-heading" class="message-title" tabindex="-1">Stop playing <span>and go running.</span></h2>
+              <p class="panel-copy">Level 3 is outside. Lace up and burn those burgers for real.</p>
               <p class="finish-score" id="finish-score"></p>
-              <button type="button" class="action-button" id="replay">
-                <span class="icon icon-play" aria-hidden="true"></span> Back to start
-              </button>
             </section>
           </div>
         </div>
       </section>
 
-      <section class="controls" aria-label="Game controls">
+      <section class="controls" id="controls" aria-label="Game controls">
         <span class="controls-label" aria-hidden="true">Controls</span>
         <div class="control-buttons">
           <button type="button" class="control" id="jump" aria-keyshortcuts="Space ArrowUp" disabled>

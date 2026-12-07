@@ -1,6 +1,6 @@
 # MacBurner
 
-MacBurner is a browser runner. Jump street barriers and torch airborne burgers as you race through Sunset Strip and Midnight Mile.
+MacBurner is a browser runner. Jump street barriers and torch airborne burgers as you race through the city.
 
 ## Play
 
@@ -10,7 +10,7 @@ Run `npm start` with Node.js 20 or newer and open <http://localhost:3000>. There
 
 | Action | Keyboard | On screen |
 | --- | --- | --- |
-| Start, continue, or replay | Enter | Select the main button |
+| Start or continue | Enter | Select the main button |
 | Jump | Space or Up Arrow | Jump |
 | Burn | X | Burn |
 | Jump and burn together | Z | Jump + burn |

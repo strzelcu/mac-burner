@@ -3,13 +3,15 @@ import { createScene } from './scene.js';
 
 const byId = (id) => document.getElementById(id);
 const stage = byId('stage');
+const brand = byId('brand');
+const controls = byId('controls');
+const finishHeading = byId('finished-heading');
 const panels = ['title', 'paused', 'next', 'crashed', 'finished'].map((name) => byId(`${name}-panel`));
 const primary = {
   title: byId('start'),
   paused: byId('resume'),
   next: byId('next'),
   crashed: byId('retry'),
-  finished: byId('replay'),
 };
 const moves = {
   jump: { button: byId('jump'), jumps: true },
@@ -98,16 +100,23 @@ function show(nextScreen, focus = true) {
   panels.forEach((panel) => { panel.hidden = panel.id !== `${screen}-panel`; });
   const running = screen === 'running';
   const paused = screen === 'paused';
+  const finished = screen === 'finished';
   for (const { button } of playControls) button.disabled = !running;
   pause.disabled = pauseControl.disabled = !running && !paused;
   pause.setAttribute('aria-label', paused ? 'Resume run' : 'Pause run');
   pause.title = paused ? 'Resume (Esc)' : 'Pause (Esc)';
   pause.firstElementChild.className = `icon ${paused ? 'icon-play' : 'icon-pause'}`;
   setText(pauseLabel, paused ? 'Resume' : 'Pause');
+  if (finished) {
+    controls.hidden = true;
+    sound.hidden = true;
+    brand.removeAttribute('href');
+    brand.removeAttribute('aria-label');
+  }
   syncHud();
   draw();
 
-  if (focus) (running ? stage : primary[screen]).focus({ preventScroll: true });
+  if (focus) (primary[screen] ?? (finished ? finishHeading : stage)).focus({ preventScroll: true });
   if (running) frame = requestAnimationFrame(tick);
 }
 
@@ -177,12 +186,6 @@ primary.next.addEventListener('click', () => {
   startLevel(run.levelIndex + 1);
 });
 primary.crashed.addEventListener('click', () => startLevel(run.levelIndex));
-primary.finished.addEventListener('click', () => {
-  checkpoint = { points: 0, burned: 0 };
-  run = createRun();
-  announcement.textContent = '';
-  show('title');
-});
 for (const move of playControls) {
   move.button.addEventListener('pointerdown', (event) => {
     if (event.button !== 0) return;

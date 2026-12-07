@@ -1,4 +1,4 @@
-import { burgerInReach, FLAME_REACH, LEVELS } from './runner.js?v=10';
+import { burgerInReach, FLAME_REACH, LEVELS } from './runner.js?v=11';
 
 const HEIGHT = 480;
 const GROUND = 410;
@@ -127,8 +127,8 @@ function runnerSprite([farLeg, nearLeg, farArm, nearArm]) {
   });
 }
 
-function drawBackdrop(ctx, image, width, distance, night, still) {
-  if (!image.complete || image.naturalWidth === 0) {
+function drawBackdrop(ctx, backdrop, width, distance, night, still) {
+  if (!backdrop.ready) {
     const dusk = ctx.createLinearGradient(0, 0, width, HEIGHT);
     dusk.addColorStop(0, night ? '#211535' : '#6e303e');
     dusk.addColorStop(1, night ? '#39235a' : '#e97753');
@@ -136,6 +136,7 @@ function drawBackdrop(ctx, image, width, distance, night, still) {
     return;
   }
 
+  const { image } = backdrop;
   const sourceHeight = Math.round(image.naturalHeight * (night ? 0.929 : 0.938));
   const tileWidth = Math.max(width, GROUND * image.naturalWidth / sourceHeight);
   ctx.imageSmoothingEnabled = true;
@@ -310,13 +311,6 @@ function drawTitle(ctx, width, runner, burger) {
 export function createScene(canvas, onLoad) {
   const ctx = canvas.getContext('2d', { alpha: false });
   const backgrounds = new Map();
-  for (const { look } of LEVELS) {
-    if (backgrounds.has(look.image)) continue;
-    const background = new Image();
-    background.addEventListener('load', onLoad);
-    background.src = new URL(`./assets/${look.image}`, import.meta.url);
-    backgrounds.set(look.image, background);
-  }
   const runners = POSES.map(runnerSprite);
   const burger = sprite(21, 16, (spriteContext) => {
     BURGER_PIXELS.forEach((row, y) => {
@@ -326,6 +320,25 @@ export function createScene(canvas, onLoad) {
     });
   });
   let width = 1100;
+
+  function prepare(level) {
+    const file = level.look.image;
+    const cached = backgrounds.get(file);
+    if (cached) return cached;
+
+    // Keep the current and upcoming backgrounds decoded on smaller devices.
+    if (backgrounds.size === 2) backgrounds.delete(backgrounds.keys().next().value);
+    const image = new Image();
+    const backdrop = { image, ready: false };
+    backgrounds.set(file, backdrop);
+    image.decoding = 'async';
+    image.src = new URL(`./assets/${file}`, import.meta.url);
+    image.decode().then(() => {
+      backdrop.ready = true;
+      if (backgrounds.get(file) === backdrop) onLoad();
+    }, () => {});
+    return backdrop;
+  }
 
   function resize() {
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
@@ -339,10 +352,9 @@ export function createScene(canvas, onLoad) {
 
   function draw(run, screen) {
     const level = screen === 'next' ? LEVELS[run.levelIndex + 1] : run.level;
-    const { image, night, tint } = level.look;
+    const { night } = level.look;
     const cover = screen === 'title' || screen === 'next' || screen === 'surprise' || screen === 'finished';
-    drawBackdrop(ctx, backgrounds.get(image), width, run.distance, night, cover);
-    if (tint) box(ctx, tint, 0, 0, width, GROUND);
+    drawBackdrop(ctx, prepare(level), width, run.distance, night, cover);
     drawRoad(ctx, width, cover ? 0 : run.distance, night);
 
     if (screen === 'title') {
@@ -376,5 +388,5 @@ export function createScene(canvas, onLoad) {
     }
   }
 
-  return { resize, draw };
+  return { prepare, resize, draw };
 }

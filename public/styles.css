@@ -30,7 +30,16 @@ body {
 }
 
 button, a { -webkit-tap-highlight-color: transparent; }
-button { font: inherit; color: inherit; touch-action: manipulation; }
+button {
+  font: inherit;
+  color: inherit;
+  touch-action: manipulation;
+}
+button, body.is-playing {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
 button:not(:disabled) { cursor: pointer; }
 :focus-visible { outline: 3px solid var(--rust); outline-offset: 4px; }
 

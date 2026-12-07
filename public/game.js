@@ -1,6 +1,6 @@
-import { advance, createRun, fireFlame, LEVELS, queueJump } from './runner.js?v=10';
-import { createScene } from './scene.js?v=10';
-import { createSounds } from './sound.js?v=10';
+import { advance, createRun, fireFlame, LEVELS, queueJump } from './runner.js?v=11';
+import { createScene } from './scene.js?v=11';
+import { createSounds } from './sound.js?v=11';
 
 const byId = (id) => document.getElementById(id);
 const stage = byId('stage');
@@ -113,6 +113,8 @@ function show(nextScreen, focus = true) {
   const surprise = screen === 'surprise';
   const finished = screen === 'finished';
   const ending = surprise || finished;
+  document.body.classList.toggle('is-playing', running);
+  if (running) window.getSelection()?.removeAllRanges();
   if (!running) sounds.pauseMusic();
   for (const { button } of playControls) button.disabled = !running;
   pause.disabled = pauseControl.disabled = !running && !paused;
@@ -174,6 +176,7 @@ function finishLevel() {
     setText(byId('next-label'), `Start level ${cleared + 1}`);
     show('next');
   }
+  scene.prepare(next);
   sounds.prepareMusic(next.music);
 }
 
@@ -254,6 +257,12 @@ for (const move of playControls) {
     if (event.detail === 0) playMove(move);
   });
 }
+controls.addEventListener('contextmenu', (event) => {
+  if (screen === 'running') event.preventDefault();
+});
+document.addEventListener('selectstart', (event) => {
+  if (screen === 'running') event.preventDefault();
+});
 pause.addEventListener('click', togglePause);
 pauseControl.addEventListener('click', togglePause);
 

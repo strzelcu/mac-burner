@@ -1,9 +1,6 @@
 export const FLAME_REACH = 144;
 export const MAX_LIVES = 3;
 
-const sunset = { image: 'sunset-strip.webp', night: false };
-const midnight = { image: 'midnight-mile.webp', night: true };
-
 const course = (details, burgers, obstacles) => ({
   ...details,
   burgers,
@@ -17,7 +14,7 @@ const course = (details, burgers, obstacles) => ({
 
 export const LEVELS = [
   course({
-    name: 'Sunset Strip', look: sunset, speed: 254, length: 5740,
+    name: 'Sunset Strip', look: { image: 'sunset-strip.webp', night: false }, speed: 254, length: 5740,
     music: 'macburner-theme.mp3',
   }, [
     [625, 42], [930, 42], [1375, 118], [1680, 42], [2210, 42],
@@ -28,7 +25,7 @@ export const LEVELS = [
     [3325, 'barrier'], [4070, 'cone'], [4900, 'barrier'],
   ]),
   course({
-    name: 'Midnight Mile', look: midnight, speed: 322, length: 7010,
+    name: 'Midnight Mile', look: { image: 'midnight-mile.webp', night: true }, speed: 322, length: 7010,
     music: 'midnight-mile.mp3',
     intro: 'The lights are on and the pace is picking up.',
   }, [
@@ -42,7 +39,7 @@ export const LEVELS = [
     [5480, 'cone'], [5980, 'barrier'], [6270, 'cone'],
   ]),
   course({
-    name: 'Dawn Detour', look: { ...sunset, tint: '#ffcb6340' }, speed: 332, length: 7880,
+    name: 'Dawn Detour', look: { image: 'dawn-detour.webp', night: false }, speed: 332, length: 7880,
     music: 'dawn-detour.mp3',
     intro: 'One clean jump can clear a pair of cones.',
   }, [
@@ -56,7 +53,7 @@ export const LEVELS = [
     [6080, 'cone'], [6660, 'barrier'], [7250, 'cone'],
   ]),
   course({
-    name: 'Market Dash', look: { ...sunset, tint: '#ca375454' }, speed: 344, length: 8540,
+    name: 'Market Dash', look: { image: 'market-dash.webp', night: false }, speed: 344, length: 8540,
     music: 'market-dash.mp3',
     intro: 'Burger pairs line the stalls. Time your flame to catch both.',
   }, [
@@ -71,7 +68,7 @@ export const LEVELS = [
     [6120, 'cone'], [6234, 'cone'], [6910, 'barrier'], [7520, 'cone'], [7890, 'barrier'],
   ]),
   course({
-    name: 'Overpass', look: { ...sunset, tint: '#3c75a05c' }, speed: 355, length: 9230,
+    name: 'Overpass', look: { image: 'overpass.webp', night: false }, speed: 355, length: 9230,
     music: 'overpass.mp3',
     intro: 'Up on the overpass, the best burgers are in the air.',
   }, [
@@ -86,7 +83,7 @@ export const LEVELS = [
     [6890, 'cone'], [7002, 'cone'], [7610, 'barrier'], [8320, 'barrier'], [8850, 'cone'],
   ]),
   course({
-    name: 'Harbor Run', look: { ...midnight, tint: '#217e875e' }, speed: 368, length: 9870,
+    name: 'Harbor Run', look: { image: 'harbor-run.webp', night: true }, speed: 368, length: 9870,
     music: 'harbor-run.mp3',
     intro: 'A clear stretch by the water ends in a quick run of barriers.',
   }, [
@@ -102,7 +99,7 @@ export const LEVELS = [
     [9040, 'barrier'], [9380, 'cone'],
   ]),
   course({
-    name: 'Tunnel Rush', look: { ...midnight, tint: '#27206a64' }, speed: 380, length: 10510,
+    name: 'Tunnel Rush', look: { image: 'tunnel-rush.webp', night: true }, speed: 380, length: 10510,
     music: 'tunnel-rush.mp3',
     intro: 'Stay low for the first burgers. Save your jumps for the paired barriers.',
   }, [
@@ -118,7 +115,7 @@ export const LEVELS = [
     [8620, 'cone'], [9000, 'barrier'], [9094, 'barrier'], [9720, 'cone'], [10090, 'barrier'],
   ]),
   course({
-    name: 'Neon Circuit', look: { ...midnight, tint: '#a138a05e' }, speed: 392, length: 11240,
+    name: 'Neon Circuit', look: { image: 'neon-circuit.webp', night: true }, speed: 392, length: 11240,
     music: 'neon-circuit.mp3',
     intro: 'Airborne burgers follow the barriers. Jump and burn together.',
   }, [
@@ -134,7 +131,7 @@ export const LEVELS = [
     [8820, 'cone'], [9480, 'barrier'], [10180, 'cone'], [10312, 'barrier'], [10910, 'cone'],
   ]),
   course({
-    name: 'Ember Avenue', look: { ...sunset, tint: '#a3352470' }, speed: 405, length: 11970,
+    name: 'Ember Avenue', look: { image: 'ember-avenue.webp', night: false }, speed: 405, length: 11970,
     music: 'ember-avenue.mp3',
     intro: 'Quick pairs and short gaps. Watch the road beyond the next burger.',
   }, [
@@ -152,7 +149,7 @@ export const LEVELS = [
     [10692, 'barrier'], [11350, 'barrier'], [11760, 'cone'],
   ]),
   course({
-    name: 'Last Call', look: { ...midnight, tint: '#4d28476b' }, speed: 418, length: 12850,
+    name: 'Last Call', look: { image: 'last-call.webp', night: true }, speed: 418, length: 12850,
     music: 'last-call.mp3',
     intro: 'One last run. Keep your rhythm through the final stretch.',
   }, [

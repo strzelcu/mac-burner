@@ -59,6 +59,9 @@ button:not(:disabled) { cursor: pointer; }
   letter-spacing: .015em;
 }
 
+.brand-name { display: flex; align-items: baseline; gap: .22em; white-space: nowrap; }
+.brand-name small { color: var(--rust); font-size: .68em; letter-spacing: .04em; }
+
 .brand-mark {
   display: grid;
   width: 35px;
@@ -262,7 +265,19 @@ progress::-moz-progress-bar { background: var(--rust); border-radius: 20px; }
   letter-spacing: -.025em;
   text-shadow: 4px 5px #371924, 7px 8px #371924;
 }
-.game-title span, .finish-panel .message-title span { display: block; color: #ffae69; }
+.game-title > span { display: flex; align-items: baseline; gap: .1em; color: #ffae69; }
+.title-pro {
+  padding: .1em .24em .2em;
+  background: #ff9048;
+  box-shadow: .09em .12em #a83b2a;
+  color: #301419;
+  font-size: .3em;
+  line-height: 1;
+  letter-spacing: .02em;
+  text-shadow: none;
+  transform: rotate(-5deg);
+}
+.finish-panel .message-title span { display: block; color: #ffae69; }
 .panel-copy {
   margin: 22px 0 24px;
   color: #fff2dd;
@@ -414,8 +429,8 @@ progress::-moz-progress-bar { background: var(--rust); border-radius: 20px; }
 
 @media (max-width: 640px) {
   .page-width { width: calc(100% - 26px); }
-  .masthead-inner { min-height: 57px; }
-  .brand { font-size: 26px; }
+  .masthead-inner { min-height: 57px; gap: 10px; }
+  .brand { font-size: clamp(22px, 6.6vw, 26px); }
   .brand-mark { width: 31px; height: 31px; }
   .sound-button { min-height: 34px; padding-inline: 8px; }
   .arcade { padding-block: 16px 23px; }

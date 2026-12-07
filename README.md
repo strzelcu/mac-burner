@@ -1,10 +1,10 @@
-# MacBurner
+# MacBurner Pro
 
-MacBurner is a browser runner. Jump street barriers and torch airborne burgers as you race through the city.
+MacBurner Pro is a browser runner. Jump street barriers and torch airborne burgers as you race through the city.
 
 ## Play
 
-[Play MacBurner on GitHub Pages](https://strzelcu.github.io/mac-burner/)
+[Play MacBurner Pro on GitHub Pages](https://strzelcu.github.io/mac-burner/)
 
 Run `npm start` with Node.js 20 or newer and open <http://localhost:3000>. There are no dependencies to install. The `public/` directory can also be served by any static web host.
 

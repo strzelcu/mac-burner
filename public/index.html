@@ -4,26 +4,26 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f8f2e7">
-    <meta name="description" content="Jump barriers and torch burgers in MacBurner, a browser arcade runner.">
-    <title>MacBurner — The Burger Run</title>
+    <meta name="description" content="Jump barriers and torch burgers in MacBurner Pro, a browser arcade runner.">
+    <title>MacBurner Pro — The Burger Run</title>
     <link rel="canonical" href="https://strzelcu.github.io/mac-burner/">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://strzelcu.github.io/mac-burner/">
-    <meta property="og:title" content="MacBurner — The Burger Run">
+    <meta property="og:title" content="MacBurner Pro — The Burger Run">
     <meta property="og:description" content="Jump the barriers. Torch the burgers. Play the retro arcade runner in your browser.">
-    <meta property="og:image" content="https://raw.githubusercontent.com/strzelcu/mac-burner/main/public/assets/macburner-share.jpg">
+    <meta property="og:image" content="https://raw.githubusercontent.com/strzelcu/mac-burner/main/public/assets/macburner-share.jpg?v=pro">
     <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="A pixel-art runner torching burgers at sunset beside the MacBurner title.">
-    <meta property="og:image" content="https://raw.githubusercontent.com/strzelcu/mac-burner/main/public/assets/macburner-share-square.jpg">
+    <meta property="og:image:alt" content="A pixel-art runner torching burgers at sunset beside the MacBurner Pro title.">
+    <meta property="og:image" content="https://raw.githubusercontent.com/strzelcu/mac-burner/main/public/assets/macburner-share-square.jpg?v=pro">
     <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:width" content="1080">
     <meta property="og:image:height" content="1080">
-    <meta property="og:image:alt" content="A pixel-art runner torching burgers at sunset beside the MacBurner title.">
+    <meta property="og:image:alt" content="A pixel-art runner torching burgers at sunset beside the MacBurner Pro title.">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:image" content="https://raw.githubusercontent.com/strzelcu/mac-burner/main/public/assets/macburner-share.jpg">
-    <meta name="twitter:image:alt" content="A pixel-art runner torching burgers at sunset beside the MacBurner title.">
+    <meta name="twitter:image" content="https://raw.githubusercontent.com/strzelcu/mac-burner/main/public/assets/macburner-share.jpg?v=pro">
+    <meta name="twitter:image:alt" content="A pixel-art runner torching burgers at sunset beside the MacBurner Pro title.">
     <link rel="icon" type="image/png" href="./assets/flame.png">
     <link rel="preload" href="./assets/barlow-condensed-black-italic.ttf" as="font" type="font/ttf" crossorigin>
     <link rel="preload" href="./assets/sunset-strip.webp" as="image">
@@ -33,9 +33,9 @@
   <body>
     <header class="masthead">
       <div class="page-width masthead-inner">
-        <a class="brand" id="brand" href="./" aria-label="MacBurner home">
+        <a class="brand" id="brand" href="./" aria-label="MacBurner Pro home">
           <span class="brand-mark" aria-hidden="true"><span class="icon icon-flame"></span></span>
-          <span>MACBURNER</span>
+          <span class="brand-name">MACBURNER <small>PRO</small></span>
         </a>
         <button class="sound-button" id="sound" type="button" aria-label="Game audio" aria-pressed="true">
           <span class="speaker" aria-hidden="true"></span>
@@ -45,7 +45,7 @@
     </header>
 
     <main class="page-width arcade">
-      <section class="cabinet" aria-label="MacBurner game">
+      <section class="cabinet" aria-label="MacBurner Pro game">
         <div class="hud" id="hud">
           <div class="stat level-stat">
             <span class="stat-label">Level</span>
@@ -85,7 +85,7 @@
           <div class="overlay">
             <section class="panel title-panel" id="title-panel" aria-labelledby="title-heading">
               <p class="eyebrow"><span aria-hidden="true"></span> The Burger Run</p>
-              <h1 class="game-title" id="title-heading">Mac<span>Burner</span></h1>
+              <h1 class="game-title" id="title-heading" aria-label="MacBurner Pro">Mac<span>Burner <small class="title-pro">Pro</small></span></h1>
               <p class="panel-copy">Jump the barriers. Torch the burgers.</p>
               <div class="panel-actions">
                 <button type="button" class="action-button" id="start">
@@ -155,7 +155,7 @@
         <p class="control-tip"><span class="icon icon-flame" aria-hidden="true"></span> A glowing burger is close enough to burn.</p>
       </section>
       <p class="visually-hidden" id="announcement" role="status"></p>
-      <noscript><p>Enable JavaScript to play MacBurner.</p></noscript>
+      <noscript><p>Enable JavaScript to play MacBurner Pro.</p></noscript>
     </main>
   </body>
 </html>

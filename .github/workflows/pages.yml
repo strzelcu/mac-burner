@@ -1,4 +1,4 @@
-name: Deploy MacBurner Pro to Pages
+name: Deploy MacBurner Live to Pages
 
 on:
   push:

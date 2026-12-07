@@ -280,7 +280,7 @@ progress::-moz-progress-bar { background: var(--rust); border-radius: 20px; }
   text-shadow: 4px 5px #371924, 7px 8px #371924;
 }
 .game-title > span { display: flex; align-items: baseline; gap: .1em; color: #ffae69; }
-.title-pro {
+.title-edition {
   padding: .1em .24em .2em;
   background: #ff9048;
   box-shadow: .09em .12em #a83b2a;

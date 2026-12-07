@@ -1,5 +1,13 @@
 const MASTER_VOLUME = .52;
 
+function waitForPlayback(started, milliseconds) {
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error('Audio did not start')), milliseconds);
+  });
+  return Promise.race([started, timeout]).finally(() => clearTimeout(timer));
+}
+
 const cues = {
   on: {
     tones: [{ pitch: 620, endPitch: 880, duration: .08, volume: .14 }],
@@ -56,20 +64,29 @@ const cues = {
   },
 };
 
-export function createSounds() {
+function createWebSounds() {
   let context;
   let output;
   let noiseBuffer;
 
   function resume() {
     if (!context) {
-      const AudioContext = globalThis.AudioContext ?? globalThis.webkitAudioContext;
+      const AudioContext = window.AudioContext ?? window.webkitAudioContext;
       context = new AudioContext();
       output = context.createGain();
       output.gain.value = MASTER_VOLUME;
       output.connect(context.destination);
     }
-    return context.state === 'running' ? Promise.resolve() : context.resume();
+    if (context.state === 'running') return Promise.resolve();
+
+    // Start the silent buffer during the tap that grants playback on WebKit.
+    const silent = context.createBufferSource();
+    silent.buffer = context.createBuffer(1, 1, context.sampleRate);
+    silent.connect(output);
+    silent.start(0);
+    return waitForPlayback(context.resume(), 1200).then(() => {
+      if (context.state !== 'running') throw new Error('Audio is suspended');
+    });
   }
 
   function setMuted(muted) {
@@ -84,7 +101,8 @@ export function createSounds() {
     envelope.gain.linearRampToValueAtTime(volume, time + attack);
     envelope.gain.exponentialRampToValueAtTime(volume * .32, time + duration * .55);
     envelope.gain.exponentialRampToValueAtTime(.0001, time + duration);
-    signal.connect(envelope).connect(output);
+    signal.connect(envelope);
+    envelope.connect(output);
     source.addEventListener('ended', () => envelope.disconnect(), { once: true });
     source.start(time);
     source.stop(time + duration);
@@ -123,6 +141,119 @@ export function createSounds() {
     const now = context.currentTime;
     for (const tone of tones) playTone(tone, now);
     for (const texture of noise) playNoise(texture, now);
+  }
+
+  return { resume, setMuted, play };
+}
+
+// The MP3 starts with one second of silence, then the cues above in one-second slots.
+const spriteOffsets = Object.fromEntries(Object.keys(cues).map((name, index) => [name, index + 1]));
+
+function createMediaSounds(onBlocked) {
+  let clip;
+  let unlocked = false;
+  let muted = false;
+  let stopTime = 0;
+  let stopTimer;
+  let playback = 0;
+
+  function stop() {
+    clearTimeout(stopTimer);
+    stopTime = 0;
+    clip?.pause();
+  }
+
+  async function resume() {
+    if (unlocked) return;
+    if (!clip) {
+      clip = new Audio(new URL('./assets/arcade-sounds.mp3', import.meta.url));
+      clip.preload = 'auto';
+      clip.addEventListener('timeupdate', () => {
+        if (stopTime && !clip.seeking && clip.currentTime >= stopTime) stop();
+      });
+    }
+
+    // Reuse the element granted playback by the tap for later game events.
+    try {
+      clip.currentTime = 0;
+      await waitForPlayback(clip.play(), 5000);
+      unlocked = true;
+    } finally {
+      stop();
+    }
+  }
+
+  function setMuted(value) {
+    muted = value;
+    if (muted) {
+      playback += 1;
+      stop();
+    }
+  }
+
+  async function play(name) {
+    if (!unlocked || muted) return;
+    const currentPlayback = ++playback;
+    try {
+      stop();
+      const position = spriteOffsets[name];
+      clip.currentTime = position;
+      stopTime = position + .72;
+      await clip.play();
+      if (currentPlayback === playback) {
+        stopTimer = setTimeout(stop, Math.max(0, stopTime - clip.currentTime) * 1000);
+      }
+    } catch (error) {
+      if (currentPlayback === playback && error.name !== 'AbortError') {
+        unlocked = false;
+        onBlocked();
+      }
+    }
+  }
+
+  return { resume, setMuted, play };
+}
+
+export function createSounds(onBlocked) {
+  const web = createWebSounds();
+  let player = web;
+  let starting;
+  let muted = false;
+
+  function useMedia() {
+    web.setMuted(true);
+    player = createMediaSounds(onBlocked);
+    player.setMuted(muted);
+  }
+
+  async function start() {
+    try {
+      await player.resume();
+    } catch (error) {
+      if (player !== web || muted) throw error;
+      useMedia();
+      await player.resume();
+    }
+  }
+
+  function resume() {
+    starting ??= start().finally(() => { starting = undefined; });
+    return starting;
+  }
+
+  function setMuted(value) {
+    muted = value;
+    player.setMuted(muted);
+  }
+
+  function play(name) {
+    if (muted) return;
+    try {
+      player.play(name);
+    } catch {
+      if (player === web) useMedia();
+      onBlocked();
+    }
   }
 
   return { resume, setMuted, play };

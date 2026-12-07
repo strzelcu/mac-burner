@@ -10,6 +10,7 @@ const types = {
   '.js': 'text/javascript; charset=utf-8',
   '.png': 'image/png',
   '.webp': 'image/webp',
+  '.mp3': 'audio/mpeg',
   '.ttf': 'font/ttf',
   '.txt': 'text/plain; charset=utf-8',
 };
@@ -36,11 +37,27 @@ const server = createServer(async (request, response) => {
   }
 
   try {
-    const body = await readFile(file);
-    response.writeHead(200, {
-      'Content-Type': contentType,
-      'Content-Length': body.length,
-    }).end(request.method === 'HEAD' ? undefined : body);
+    let body = await readFile(file);
+    let status = 200;
+    const headers = { 'Content-Type': contentType };
+    if (contentType === 'audio/mpeg') {
+      headers['Accept-Ranges'] = 'bytes';
+      const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.range ?? '');
+      if (range && (range[1] || range[2])) {
+        const total = body.length;
+        const start = range[1] ? Number(range[1]) : Math.max(0, total - Number(range[2]));
+        const end = range[1] && range[2] ? Math.min(Number(range[2]), total - 1) : total - 1;
+        if (start > end) {
+          response.writeHead(416, { 'Content-Range': `bytes */${total}` }).end();
+          return;
+        }
+        status = 206;
+        headers['Content-Range'] = `bytes ${start}-${end}/${total}`;
+        body = body.subarray(start, end + 1);
+      }
+    }
+    headers['Content-Length'] = body.length;
+    response.writeHead(status, headers).end(request.method === 'HEAD' ? undefined : body);
   } catch {
     response.writeHead(404).end('Not found');
   }

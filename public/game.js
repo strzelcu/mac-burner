@@ -41,9 +41,10 @@ let run = createRun();
 let frame = null;
 let lastFrame = null;
 let soundEnabled = true;
+let soundAttempt = 0;
 
 const scene = createScene(byId('scene'), draw);
-const sounds = createSounds();
+const sounds = createSounds(requestSoundTap);
 
 function draw() {
   scene.draw(run, screen);
@@ -53,16 +54,22 @@ function playCue(name) {
   if (soundEnabled) sounds.play(name);
 }
 
+function requestSoundTap() {
+  if (!soundEnabled) return;
+  soundEnabled = false;
+  sounds.setMuted(true);
+  sound.setAttribute('aria-pressed', 'false');
+  soundLabel.textContent = 'Tap for sound';
+}
+
 async function activateSound(cue) {
   if (!soundEnabled) return;
+  const attempt = ++soundAttempt;
   try {
     await sounds.resume();
-    if (cue && screen !== 'finished') playCue(cue);
+    if (attempt === soundAttempt && cue && screen !== 'finished') playCue(cue);
   } catch {
-    soundEnabled = false;
-    sound.setAttribute('aria-pressed', 'false');
-    soundLabel.textContent = 'Sound unavailable';
-    sound.disabled = true;
+    if (attempt === soundAttempt) requestSoundTap();
   }
 }
 

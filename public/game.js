@@ -16,9 +16,8 @@ const primary = {
 const moves = {
   jump: { button: byId('jump'), jumps: true },
   burn: { button: byId('burn'), burns: true },
-  jumpBurn: { button: byId('jump-burn'), jumps: true, burns: true },
 };
-const moveKeys = { Space: moves.jump, ArrowUp: moves.jump, KeyX: moves.burn, KeyZ: moves.jumpBurn };
+const moveKeys = { Space: moves.jump, ArrowUp: moves.jump, KeyX: moves.burn };
 const playControls = Object.values(moves);
 const pause = byId('pause');
 const pauseControl = byId('pause-control');

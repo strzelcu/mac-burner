@@ -432,7 +432,6 @@ progress::-moz-progress-bar { background: var(--rust); border-radius: 20px; }
     border-color: #d7c5b4;
     background: #fff5e6;
   }
-  .combo-control { flex: 1.3; }
   .touch-icon { display: block; color: var(--rust); width: 14px; height: 14px; }
   .control-tip { margin: 4px auto 1px; font-size: 11px; }
 }

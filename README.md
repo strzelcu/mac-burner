@@ -13,7 +13,6 @@ Run `npm start` with Node.js 20 or newer and open <http://localhost:3000>. There
 | Start or continue | Enter | Select the main button |
 | Jump | Space or Up Arrow | Jump |
 | Burn | X | Burn |
-| Jump and burn together | Z | Jump + burn |
 | Pause or resume | Esc | Pause or Resume |
 
 Your runner moves automatically. A burger glows when it comes within reach of your flame. Jump to reach the higher burgers and earn 100 points for each one you burn. You have three lives per level. If you run out, you can retry the current course.

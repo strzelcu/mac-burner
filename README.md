@@ -20,3 +20,7 @@ Your runner moves automatically. A burger glows when it comes within reach of yo
 Finish both levels to see **Stop playing and go running.** Your sneakers have been waiting.
 
 The game uses JavaScript, the Canvas 2D API, and Web Audio. Sound effects are off when the page loads. The [Barlow Condensed font](public/assets/barlow-license.txt) is distributed under the SIL Open Font License.
+
+## Deployment
+
+The GitHub Actions Pages workflow publishes `public/` on pushes to `main`. It can also be run manually from the Actions tab.

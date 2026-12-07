@@ -11,8 +11,13 @@ const primary = {
   crashed: byId('retry'),
   finished: byId('replay'),
 };
-const jump = byId('jump');
-const burn = byId('burn');
+const moves = {
+  jump: { button: byId('jump'), jumps: true },
+  burn: { button: byId('burn'), burns: true },
+  jumpBurn: { button: byId('jump-burn'), jumps: true, burns: true },
+};
+const moveKeys = { Space: moves.jump, ArrowUp: moves.jump, KeyX: moves.burn, KeyZ: moves.jumpBurn };
+const playControls = Object.values(moves);
 const pause = byId('pause');
 const pauseControl = byId('pause-control');
 const pauseLabel = byId('pause-control-label');
@@ -93,8 +98,7 @@ function show(nextScreen, focus = true) {
   panels.forEach((panel) => { panel.hidden = panel.id !== `${screen}-panel`; });
   const running = screen === 'running';
   const paused = screen === 'paused';
-  jump.disabled = !running;
-  burn.disabled = !running;
+  for (const { button } of playControls) button.disabled = !running;
   pause.disabled = pauseControl.disabled = !running && !paused;
   pause.setAttribute('aria-label', paused ? 'Resume run' : 'Pause run');
   pause.title = paused ? 'Resume (Esc)' : 'Pause (Esc)';
@@ -158,16 +162,12 @@ function tap(button) {
   setTimeout(() => button.classList.remove('is-pressed'), 120);
 }
 
-function doJump() {
+function playMove({ button, jumps, burns }) {
   if (screen !== 'running') return;
-  queueJump(run);
-  tap(jump);
-}
-
-function doBurn() {
-  if (screen !== 'running' || !fireFlame(run)) return;
-  playCue('flame');
-  tap(burn);
+  if (jumps) queueJump(run);
+  const fired = burns && fireFlame(run);
+  if (fired) playCue('flame');
+  if (jumps || fired) tap(button);
 }
 
 primary.title.addEventListener('click', () => startLevel(0));
@@ -183,8 +183,17 @@ primary.finished.addEventListener('click', () => {
   announcement.textContent = '';
   show('title');
 });
-jump.addEventListener('click', doJump);
-burn.addEventListener('click', doBurn);
+for (const move of playControls) {
+  move.button.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    playMove(move);
+  });
+  move.button.addEventListener('click', (event) => {
+    // Pointer input was handled on press. Keyboard and assistive clicks have no click count.
+    if (event.detail === 0) playMove(move);
+  });
+}
 pause.addEventListener('click', togglePause);
 pauseControl.addEventListener('click', togglePause);
 
@@ -218,14 +227,12 @@ document.addEventListener('keydown', (event) => {
     return;
   }
   if (screen !== 'running') return;
-  const jumpKey = code === 'ArrowUp' || (code === 'Space' &&
-    (!(target instanceof HTMLButtonElement) || target === jump || target === burn));
-  if (!jumpKey && code !== 'KeyX') return;
+  const move = moveKeys[code];
+  if (!move) return;
+  if (code === 'Space' && target instanceof HTMLButtonElement &&
+      !playControls.some(({ button }) => button === target)) return;
   event.preventDefault();
-  if (!event.repeat) {
-    if (jumpKey) doJump();
-    else doBurn();
-  }
+  if (!event.repeat) playMove(move);
 });
 
 document.addEventListener('visibilitychange', () => {

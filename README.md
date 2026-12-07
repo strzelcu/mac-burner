@@ -1,6 +1,6 @@
 # MacBurner
 
-MacBurner is a two-level browser runner. Jump street barriers and torch airborne burgers as you race through Sunset Strip and Midnight Mile.
+MacBurner is a browser runner. Jump street barriers and torch airborne burgers as you race through Sunset Strip and Midnight Mile.
 
 ## Play
 
@@ -13,11 +13,10 @@ Run `npm start` with Node.js 20 or newer and open <http://localhost:3000>. There
 | Start, continue, or replay | Enter | Select the main button |
 | Jump | Space or Up Arrow | Jump |
 | Burn | X | Burn |
+| Jump and burn together | Z | Jump + burn |
 | Pause or resume | Esc | Pause or Resume |
 
 Your runner moves automatically. A burger glows when it comes within reach of your flame. Jump to reach the higher burgers and earn 100 points for each one you burn. You have three lives per level. If you run out, you can retry the current course.
-
-Finish both levels to see **Stop playing and go running.** Your sneakers have been waiting.
 
 The game uses JavaScript, the Canvas 2D API, and Web Audio. Sound effects are off when the page loads. The [Barlow Condensed font](public/assets/barlow-license.txt) is distributed under the SIL Open Font License.
 

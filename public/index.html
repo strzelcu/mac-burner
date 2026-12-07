@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f8f2e7">
-    <meta name="description" content="Jump barriers and torch burgers in MacBurner, a two-level arcade runner.">
+    <meta name="description" content="Jump barriers and torch burgers in MacBurner, a browser arcade runner.">
     <title>MacBurner — The Burger Run</title>
     <link rel="icon" type="image/png" href="./assets/flame.png">
     <link rel="preload" href="./assets/barlow-condensed-black-italic.ttf" as="font" type="font/ttf" crossorigin>
@@ -31,7 +31,7 @@
         <div class="hud">
           <div class="stat level-stat">
             <span class="stat-label">Level</span>
-            <strong><span id="level-number">01</span><small> / 02</small></strong>
+            <strong><span id="level-number">01</span><small> / 10</small></strong>
           </div>
           <div class="stat">
             <span class="stat-label">Burgers burned</span>
@@ -127,6 +127,10 @@
             <kbd aria-hidden="true">X</kbd>
             <span class="icon icon-flame touch-icon" aria-hidden="true"></span>
             <span>Burn</span>
+          </button>
+          <button type="button" class="control combo-control" id="jump-burn" aria-keyshortcuts="Z" disabled>
+            <kbd aria-hidden="true">Z</kbd>
+            <span>Jump + burn</span>
           </button>
           <button type="button" class="control pause-control" id="pause-control" aria-keyshortcuts="Escape" disabled>
             <kbd aria-hidden="true">Esc</kbd>

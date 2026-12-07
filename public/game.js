@@ -1,5 +1,6 @@
 import { advance, createRun, fireFlame, LEVELS, queueJump } from './runner.js';
 import { createScene } from './scene.js';
+import { createSounds } from './sound.js';
 
 const byId = (id) => document.getElementById(id);
 const stage = byId('stage');
@@ -34,42 +35,34 @@ const lives = byId('lives');
 const hearts = [...lives.querySelectorAll('.heart')];
 const announcement = byId('announcement');
 
-const cues = {
-  jump: [[270, 550, .12, 0]],
-  flame: [[136, 55, .19, 0]],
-  burn: [[490, 780, .11, 0], [760, 1170, .13, .065]],
-  hit: [[186, 57, .25, 0]],
-  clear: [[392, 392, .15, 0], [523, 523, .15, .12], [659, 659, .29, .24]],
-};
-
 let screen = 'title';
 let checkpoint = { points: 0, burned: 0 };
 let run = createRun();
 let frame = null;
 let lastFrame = null;
-let soundEnabled = false;
-let audio;
+let soundEnabled = true;
 
 const scene = createScene(byId('scene'), draw);
+const sounds = createSounds();
 
 function draw() {
   scene.draw(run, screen);
 }
 
 function playCue(name) {
-  if (!soundEnabled || audio?.state !== 'running') return;
-  for (const [from, to, duration, offset] of cues[name]) {
-    const time = audio.currentTime + offset;
-    const oscillator = audio.createOscillator();
-    const gain = audio.createGain();
-    oscillator.type = name === 'flame' || name === 'hit' ? 'triangle' : 'square';
-    oscillator.frequency.setValueAtTime(from, time);
-    oscillator.frequency.exponentialRampToValueAtTime(to, time + duration);
-    gain.gain.setValueAtTime(0.026, time);
-    gain.gain.exponentialRampToValueAtTime(0.001, time + duration);
-    oscillator.connect(gain).connect(audio.destination);
-    oscillator.start(time);
-    oscillator.stop(time + duration);
+  if (soundEnabled) sounds.play(name);
+}
+
+async function activateSound(cue) {
+  if (!soundEnabled) return;
+  try {
+    await sounds.resume();
+    if (cue && screen !== 'finished') playCue(cue);
+  } catch {
+    soundEnabled = false;
+    sound.setAttribute('aria-pressed', 'false');
+    soundLabel.textContent = 'Sound unavailable';
+    sound.disabled = true;
   }
 }
 
@@ -125,6 +118,7 @@ function startLevel(index) {
   run = createRun(index, checkpoint);
   announcement.textContent = `Level ${index + 1}. ${run.level.name}.`;
   show('running');
+  activateSound('start');
 }
 
 function tick(now) {
@@ -146,12 +140,13 @@ function tick(now) {
       return;
     }
     if (run.distance >= run.level.length) {
-      playCue('clear');
       if (run.levelIndex + 1 === LEVELS.length) {
+        playCue('finish');
         const burgers = `${run.burned} ${run.burned === 1 ? 'burger' : 'burgers'} burned`;
         byId('finish-score').textContent = `${burgers} · ${run.points.toLocaleString('en-US')} points`;
         show('finished');
       } else {
+        playCue('clear');
         show('next');
       }
       return;
@@ -164,7 +159,10 @@ function tick(now) {
 
 function togglePause() {
   if (screen === 'running') show('paused');
-  else if (screen === 'paused') show('running');
+  else if (screen === 'paused') {
+    show('running');
+    activateSound();
+  }
 }
 
 function tap(button) {
@@ -201,20 +199,13 @@ for (const move of playControls) {
 pause.addEventListener('click', togglePause);
 pauseControl.addEventListener('click', togglePause);
 
-sound.addEventListener('click', async () => {
+sound.addEventListener('click', (event) => {
   soundEnabled = !soundEnabled;
+  sounds.setMuted(!soundEnabled);
   sound.setAttribute('aria-pressed', String(soundEnabled));
   soundLabel.textContent = soundEnabled ? 'Sound on' : 'Sound off';
-  if (!soundEnabled) return;
-  try {
-    audio ??= new AudioContext();
-    await audio.resume();
-  } catch {
-    soundEnabled = false;
-    sound.setAttribute('aria-pressed', 'false');
-    soundLabel.textContent = 'Sound unavailable';
-    sound.disabled = true;
-  }
+  if (soundEnabled) activateSound('on');
+  if (screen === 'running' && event.detail > 0) stage.focus({ preventScroll: true });
 });
 
 document.addEventListener('keydown', (event) => {

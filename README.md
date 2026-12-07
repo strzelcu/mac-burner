@@ -17,7 +17,9 @@ Run `npm start` with Node.js 20 or newer and open <http://localhost:3000>. There
 
 Your runner moves automatically. A burger glows when it comes within reach of your flame. Jump to reach the higher burgers and earn 100 points for each one you burn. You have three lives per level. If you run out, you can retry the current course.
 
-The game uses JavaScript, the Canvas 2D API, and Web Audio. Sound effects are off when the page loads. The [Barlow Condensed font](public/assets/barlow-license.txt) is distributed under the SIL Open Font License.
+Sound effects begin when you start a run. Use the Sound button in the header to mute them.
+
+The game uses JavaScript, the Canvas 2D API, and Web Audio. The [Barlow Condensed font](public/assets/barlow-license.txt) is distributed under the SIL Open Font License.
 
 ## Deployment
 

@@ -217,6 +217,7 @@ function createMediaSounds(onBlocked) {
 export function createSounds(onBlocked) {
   const web = createWebSounds();
   let player = web;
+  let music;
   let starting;
   let muted = false;
 
@@ -244,6 +245,24 @@ export function createSounds(onBlocked) {
   function setMuted(value) {
     muted = value;
     player.setMuted(muted);
+    if (muted) pauseMusic();
+  }
+
+  function playMusic() {
+    if (muted) return;
+    try {
+      if (!music) {
+        music = new Audio(new URL('./assets/macburner-theme.mp3', import.meta.url));
+        music.loop = true;
+      }
+      music.play()?.catch(() => {});
+    } catch {
+      // The next Start or Resume press can retry the music.
+    }
+  }
+
+  function pauseMusic() {
+    music?.pause();
   }
 
   function play(name) {
@@ -256,5 +275,5 @@ export function createSounds(onBlocked) {
     }
   }
 
-  return { resume, setMuted, play };
+  return { resume, setMuted, play, playMusic, pauseMusic };
 }

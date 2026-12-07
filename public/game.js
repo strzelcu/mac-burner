@@ -66,7 +66,9 @@ async function activateSound(cue) {
   if (!soundEnabled) return;
   const attempt = ++soundAttempt;
   try {
-    await sounds.resume();
+    const ready = sounds.resume();
+    if (screen === 'running') sounds.playMusic();
+    await ready;
     if (attempt === soundAttempt && cue && screen !== 'finished') playCue(cue);
   } catch {
     if (attempt === soundAttempt) requestSoundTap();
@@ -101,6 +103,7 @@ function show(nextScreen, focus = true) {
   const running = screen === 'running';
   const paused = screen === 'paused';
   const finished = screen === 'finished';
+  if (!running) sounds.pauseMusic();
   for (const { button } of playControls) button.disabled = !running;
   pause.disabled = pauseControl.disabled = !running && !paused;
   pause.setAttribute('aria-label', paused ? 'Resume run' : 'Pause run');

@@ -406,6 +406,50 @@ progress::-moz-progress-bar { background: var(--rust); border-radius: 20px; }
 }
 .control-tip .icon { width: 12px; height: 14px; color: var(--rust); }
 
+.site-footer {
+  border-top: 1px solid var(--rule);
+  background: var(--ivory);
+  color: var(--muted);
+  font-size: 13px;
+}
+.footer-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px 26px;
+  padding-block: 18px;
+}
+.footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 750;
+  text-decoration: none;
+}
+.footer-brand:hover { text-decoration: underline; }
+.footer-brand img { flex: 0 0 48px; object-fit: contain; }
+.footer-info { text-align: right; }
+.footer-info p { margin: 0; }
+.footer-links {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.footer-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  color: var(--rust);
+  font-weight: 700;
+  text-underline-offset: .2em;
+}
+
 .visually-hidden {
   position: absolute;
   overflow: hidden;
@@ -492,4 +536,7 @@ progress::-moz-progress-bar { background: var(--rust); border-radius: 20px; }
   }
   .touch-icon { display: block; color: var(--rust); width: 14px; height: 14px; }
   .control-tip { margin: 4px auto 1px; font-size: 11px; }
+  .footer-inner { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .footer-info { text-align: left; }
+  .footer-links { justify-content: flex-start; }
 }

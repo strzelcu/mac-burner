@@ -74,7 +74,9 @@ function pixelLine(ctx, color, width, points) {
   }
 }
 
-function runnerSprite([farLeg, nearLeg, farArm, nearArm]) {
+function runnerSprite([farLeg, nearLeg, farArm, nearArm], goldenLaces = false) {
+  const shoeColors = goldenLaces ? ['#ffe093', '#c99b59'] : [CREAM, '#d5a99a'];
+  const laceColors = goldenLaces ? ['#fff8c4', '#edb954'] : ['#f46b48', '#985052'];
   return sprite(44, 44, (ctx) => {
     const leg = ([kneeX, kneeY, footX, footY], near) => {
       const hip = [near ? 23 : 21, 27];
@@ -84,8 +86,9 @@ function runnerSprite([farLeg, nearLeg, farArm, nearArm]) {
       pixelLine(ctx, near ? '#e0955c' : '#9b514b', 5, [hip, knee, foot]);
       pixelLine(ctx, near ? '#45334b' : '#332639', 6, [hip, knee]);
       box(ctx, INK, footX - 3, footY - 2, 10, 5);
-      box(ctx, near ? CREAM : '#d5a99a', footX - 2, footY - 2, 8, 3);
-      box(ctx, near ? '#f46b48' : '#985052', footX - 2, footY - 1, 3, 2);
+      box(ctx, near ? shoeColors[0] : shoeColors[1], footX - 2, footY - 2, 8, 3);
+      box(ctx, near ? laceColors[0] : laceColors[1], footX - 2, footY - 1, 3, 2);
+      if (goldenLaces) box(ctx, '#fff3a7', footX + 1, footY - 2, 2, 1);
     };
     const arm = ([elbowX, elbowY, handX, handY], near) => {
       const points = [[near ? 24 : 21, 17], [elbowX, elbowY], [handX, handY]];
@@ -311,7 +314,7 @@ function drawTitle(ctx, width, runner, burger) {
 export function createScene(canvas, onLoad) {
   const ctx = canvas.getContext('2d', { alpha: false });
   const backgrounds = new Map();
-  const runners = POSES.map(runnerSprite);
+  let runners = POSES.map((pose) => runnerSprite(pose));
   const burger = sprite(21, 16, (spriteContext) => {
     BURGER_PIXELS.forEach((row, y) => {
       [...row].forEach((pixel, x) => {
@@ -320,6 +323,10 @@ export function createScene(canvas, onLoad) {
     });
   });
   let width = 1100;
+
+  function equipGoldenLaces() {
+    runners = POSES.map((pose) => runnerSprite(pose, true));
+  }
 
   function prepare(level) {
     const file = level.look.image;
@@ -353,7 +360,8 @@ export function createScene(canvas, onLoad) {
   function draw(run, screen) {
     const level = screen === 'next' ? LEVELS[run.levelIndex + 1] : run.level;
     const { night } = level.look;
-    const cover = screen === 'title' || screen === 'next' || screen === 'surprise' || screen === 'finished';
+    const cover = screen === 'title' || screen === 'next' || screen === 'surprise' ||
+      screen === 'finished' || screen === 'outside';
     drawBackdrop(ctx, prepare(level), width, run.distance, night, cover);
     drawRoad(ctx, width, cover ? 0 : run.distance, night);
 
@@ -388,5 +396,5 @@ export function createScene(canvas, onLoad) {
     }
   }
 
-  return { prepare, resize, draw };
+  return { prepare, resize, draw, equipGoldenLaces };
 }

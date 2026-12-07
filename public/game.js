@@ -1,5 +1,6 @@
 import { advance, createRun, fireFlame, LEVELS, queueJump } from './runner.js?v=11';
-import { createScene } from './scene.js?v=11';
+import { createOutsideBonus } from './outside.js';
+import { createScene } from './scene.js?v=14';
 import { createSounds } from './sound.js?v=11';
 
 const byId = (id) => document.getElementById(id);
@@ -12,8 +13,10 @@ const controls = byId('controls');
 const endingHeadings = {
   surprise: byId('surprise-heading'),
   finished: byId('finished-heading'),
+  outside: byId('outside-heading'),
 };
-const panels = ['title', 'paused', 'next', 'crashed', 'surprise', 'finished'].map((name) => byId(`${name}-panel`));
+const panels = ['title', 'paused', 'next', 'crashed', ...Object.keys(endingHeadings)]
+  .map((name) => byId(`${name}-panel`));
 const primary = {
   title: byId('start'),
   paused: byId('resume'),
@@ -49,6 +52,12 @@ let lastFrame = null;
 let soundEnabled = true;
 let soundAttempt = 0;
 
+const outside = createOutsideBonus(byId('outside-panel'), returnFromOutside);
+if (outside.savedRun) {
+  const saved = outside.savedRun;
+  run = createRun(saved.screen === 'surprise' ? 1 : LEVELS.length - 1, saved);
+  run.distance = run.level.length;
+}
 const scene = createScene(byId('scene'), draw);
 const sounds = createSounds(run.level.music, requestSoundTap);
 byId('level-total').textContent = LEVELS.length;
@@ -110,9 +119,7 @@ function show(nextScreen, focus = true) {
   panels.forEach((panel) => { panel.hidden = panel.id !== `${screen}-panel`; });
   const running = screen === 'running';
   const paused = screen === 'paused';
-  const surprise = screen === 'surprise';
-  const finished = screen === 'finished';
-  const ending = surprise || finished;
+  const ending = Boolean(endingHeadings[screen]);
   document.body.classList.toggle('is-playing', running);
   if (running) window.getSelection()?.removeAllRanges();
   if (!running) sounds.pauseMusic();
@@ -155,20 +162,46 @@ function scoreSummary() {
   return `${burgers} · ${run.points.toLocaleString('en-US')} points`;
 }
 
+function showEnding(ending) {
+  if (ending === 'surprise') {
+    setText(byId('surprise-score'), scoreSummary());
+  } else {
+    setText(byId('finish-burgers'), run.burned.toLocaleString('en-US'));
+    setText(byId('finish-score'), run.points.toLocaleString('en-US'));
+  }
+  show(ending);
+}
+
+function openOutsideBonus() {
+  if (screen !== 'surprise' && screen !== 'finished') return;
+  outside.open({ screen, points: run.points, burned: run.burned });
+  show('outside');
+}
+
+function equipGoldenLaces() {
+  scene.equipGoldenLaces();
+  for (const status of document.querySelectorAll('[data-golden-laces]')) status.hidden = false;
+}
+
+function returnFromOutside(ending, unlocked) {
+  if (unlocked) {
+    equipGoldenLaces();
+    announcement.textContent = 'Golden laces equipped for your arcade runner.';
+  }
+  showEnding(ending);
+}
+
 function finishLevel() {
   const cleared = run.levelIndex + 1;
   const next = LEVELS[cleared];
   if (!next) {
     playCue('finish');
-    setText(byId('finish-burgers'), run.burned.toLocaleString('en-US'));
-    setText(byId('finish-score'), run.points.toLocaleString('en-US'));
-    show('finished');
+    showEnding('finished');
     return;
   }
   if (cleared === 2) {
     playCue('finish');
-    setText(byId('surprise-score'), scoreSummary());
-    show('surprise');
+    showEnding('surprise');
   } else {
     playCue('clear');
     setText(byId('cleared-course'), `${run.level.name} cleared`);
@@ -246,6 +279,8 @@ primary.title.addEventListener('click', startNewRun);
 primary.paused.addEventListener('click', togglePause);
 primary.next.addEventListener('click', startNextLevel);
 byId('keep-playing').addEventListener('click', startNextLevel);
+byId('surprise-outside').addEventListener('click', openOutsideBonus);
+byId('victory-outside').addEventListener('click', openOutsideBonus);
 primary.crashed.addEventListener('click', () => startLevel(run.levelIndex));
 primary.finished.addEventListener('click', startNewRun);
 for (const move of playControls) {
@@ -308,4 +343,5 @@ new ResizeObserver(() => {
   draw();
 }).observe(stage);
 scene.resize();
-show('title', false);
+if (outside.goldenLaces) equipGoldenLaces();
+show(outside.savedRun ? 'outside' : 'title', false);

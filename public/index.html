@@ -27,8 +27,8 @@
     <link rel="icon" type="image/png" href="./assets/flame.png">
     <link rel="preload" href="./assets/barlow-condensed-black-italic.ttf" as="font" type="font/ttf" crossorigin>
     <link rel="preload" href="./assets/sunset-strip.webp" as="image">
-    <link rel="stylesheet" href="./styles.css?v=13">
-    <script type="module" src="./game.js?v=12"></script>
+    <link rel="stylesheet" href="./styles.css?v=14">
+    <script type="module" src="./game.js?v=14"></script>
   </head>
   <body>
     <header class="masthead">
@@ -126,10 +126,17 @@
                 <h2 id="surprise-heading" class="message-title" tabindex="-1">Stop playing <span>and go running.</span></h2>
                 <p class="finish-call">Go and burn those burgers!</p>
                 <p class="finish-score" id="surprise-score"></p>
-                <button type="button" class="action-button end-action" id="keep-playing">
-                  <span>Forget it. <span class="end-action-phrase">I want to be fat</span></span>
-                  <span class="end-action-mark" aria-hidden="true"><span class="icon icon-play"></span></span>
-                </button>
+                <p class="laces-status" data-golden-laces hidden><span aria-hidden="true">✦</span> Golden laces equipped</p>
+                <div class="finish-actions">
+                  <button type="button" class="action-button end-action" id="surprise-outside">
+                    <span>Go for a real run</span>
+                    <span class="end-action-mark" aria-hidden="true"><span class="icon icon-play"></span></span>
+                  </button>
+                  <button type="button" class="action-button end-action secondary-action" id="keep-playing">
+                    <span>Forget it. <span class="end-action-phrase">I want to be fat</span></span>
+                    <span class="end-action-mark" aria-hidden="true"><span class="icon icon-play"></span></span>
+                  </button>
+                </div>
               </div>
               <img class="finish-art" src="./assets/outdoor-finish.webp" width="900" height="900"
                 alt="A running shoe launching out of a flaming burger." decoding="async" fetchpriority="low">
@@ -155,10 +162,47 @@
                     <dd id="finish-score"></dd>
                   </div>
                 </dl>
-                <button type="button" class="action-button end-action" id="restart">
-                  <span>Run again</span>
-                  <span class="end-action-mark" aria-hidden="true">↻</span>
+                <p class="laces-status" data-golden-laces hidden><span aria-hidden="true">✦</span> Golden laces equipped</p>
+                <div class="finish-actions">
+                  <button type="button" class="action-button end-action" id="victory-outside">
+                    <span>Go for a real run</span>
+                    <span class="end-action-mark" aria-hidden="true"><span class="icon icon-play"></span></span>
+                  </button>
+                  <button type="button" class="action-button end-action secondary-action" id="restart">
+                    <span>Run again</span>
+                    <span class="end-action-mark" aria-hidden="true">↻</span>
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel message-panel finish-panel outside-panel" id="outside-panel"
+              aria-labelledby="outside-heading" hidden>
+              <div class="outside-heading">
+                <p class="eyebrow"><span aria-hidden="true"></span> Outside bonus</p>
+                <h2 id="outside-heading" class="message-title" tabindex="-1">The doorstep <span>loop.</span></h2>
+                <p class="outside-copy" id="outside-copy" role="status">Pick a familiar loop. Check in when you’re back to earn golden laces.</p>
+              </div>
+              <div class="outside-clock">
+                <p id="outside-clock-label">Time remaining</p>
+                <time id="outside-time" datetime="PT5M" role="timer" aria-labelledby="outside-clock-label">05:00</time>
+                <progress id="outside-progress" value="0" max="300" aria-label="Outdoor loop progress"></progress>
+              </div>
+              <ol class="outside-plan" aria-label="Five-minute outdoor loop">
+                <li data-seconds="60"><span>Walk</span><strong>1 min</strong></li>
+                <li data-seconds="180"><span>Easy jog</span><strong>3 min</strong></li>
+                <li data-seconds="60"><span>Walk</span><strong>1 min</strong></li>
+              </ol>
+              <div class="finish-actions outside-actions">
+                <button type="button" class="action-button end-action" id="outside-start">
+                  <span>Start the loop</span>
+                  <span class="end-action-mark" aria-hidden="true"><span class="icon icon-play"></span></span>
                 </button>
+                <button type="button" class="action-button end-action" id="outside-done" hidden>
+                  <span>I’m back</span>
+                  <span class="end-action-mark" aria-hidden="true">✦</span>
+                </button>
+                <button type="button" class="action-button end-action secondary-action" id="outside-back">Back to arcade</button>
               </div>
             </section>
           </div>

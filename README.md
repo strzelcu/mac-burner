@@ -17,6 +17,8 @@ Run `npm start` with Node.js 20 or newer and open <http://localhost:3000>. There
 
 Your runner moves automatically. A burger glows when it comes within reach of your flame. Jump to reach the higher burgers and earn 100 points for each one you burn. You have three lives per level. If you run out, you can retry the current course.
 
+The optional Outside Bonus is a five-minute walk, easy jog, and walk. Start the loop, pocket your phone, and check in when you get back to equip golden laces on your arcade runner. The timer follows elapsed time when the tab is in the background. Your browser session remembers the timer, the arcade score you left with, and your laces.
+
 Each course has its own 8-bit soundtrack. Music and sound effects begin when you start a run. Use the Sound button in the header to mute both. If your browser asks for a tap to enable playback, select **Tap for sound**.
 
 The game uses JavaScript, the Canvas 2D API, and Web Audio. The [Barlow Condensed font](public/assets/barlow-license.txt) is distributed under the SIL Open Font License.

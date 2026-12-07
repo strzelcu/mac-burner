@@ -4,6 +4,8 @@ MacBurner is a two-level browser runner. Jump street barriers and torch airborne
 
 ## Play
 
+[Play MacBurner on GitHub Pages](https://strzelcu.github.io/mac-burner/)
+
 Run `npm start` with Node.js 20 or newer and open <http://localhost:3000>. There are no dependencies to install. The `public/` directory can also be served by any static web host.
 
 | Action | Keyboard | On screen |

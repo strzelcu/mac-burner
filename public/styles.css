@@ -411,12 +411,13 @@ progress::-moz-progress-bar { background: var(--rust); border-radius: 20px; }
   background: var(--ivory);
   color: var(--muted);
   font-size: 13px;
+  text-align: center;
 }
 .footer-inner {
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
   align-items: center;
-  gap: 18px 26px;
+  gap: 10px;
   padding-block: 18px;
 }
 .footer-brand {
@@ -430,11 +431,10 @@ progress::-moz-progress-bar { background: var(--rust); border-radius: 20px; }
 }
 .footer-brand:hover { text-decoration: underline; }
 .footer-brand img { flex: 0 0 48px; object-fit: contain; }
-.footer-info { text-align: right; }
 .footer-info p { margin: 0; }
 .footer-links {
   display: flex;
-  justify-content: flex-end;
+  justify-content: center;
   flex-wrap: wrap;
   gap: 0 16px;
   margin: 4px 0 0;
@@ -536,7 +536,4 @@ progress::-moz-progress-bar { background: var(--rust); border-radius: 20px; }
   }
   .touch-icon { display: block; color: var(--rust); width: 14px; height: 14px; }
   .control-tip { margin: 4px auto 1px; font-size: 11px; }
-  .footer-inner { flex-direction: column; align-items: flex-start; gap: 10px; }
-  .footer-info { text-align: left; }
-  .footer-links { justify-content: flex-start; }
 }

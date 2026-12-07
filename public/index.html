@@ -27,8 +27,8 @@
     <link rel="icon" type="image/png" href="./assets/flame.png">
     <link rel="preload" href="./assets/barlow-condensed-black-italic.ttf" as="font" type="font/ttf" crossorigin>
     <link rel="preload" href="./assets/sunset-strip.webp" as="image">
-    <link rel="stylesheet" href="./styles.css?v=11">
-    <script type="module" src="./game.js?v=11"></script>
+    <link rel="stylesheet" href="./styles.css?v=12">
+    <script type="module" src="./game.js?v=12"></script>
   </head>
   <body>
     <header class="masthead">
@@ -126,21 +126,40 @@
                 <h2 id="surprise-heading" class="message-title" tabindex="-1">Stop playing <span>and go running.</span></h2>
                 <p class="finish-call">Go and burn those burgers!</p>
                 <p class="finish-score" id="surprise-score"></p>
-                <button type="button" class="action-button" id="keep-playing">
-                  <span class="icon icon-play" aria-hidden="true"></span> Fuck it. I want to be fat
+                <button type="button" class="action-button end-action" id="keep-playing">
+                  <span>Forget it. <span class="end-action-phrase">I want to be fat</span></span>
+                  <span class="end-action-mark" aria-hidden="true"><span class="icon icon-play"></span></span>
                 </button>
               </div>
               <img class="finish-art" src="./assets/outdoor-finish.webp" width="900" height="900"
                 alt="A running shoe launching out of a flaming burger." decoding="async" fetchpriority="low">
             </section>
 
-            <section class="panel message-panel" id="finished-panel" aria-labelledby="finished-heading" hidden>
-              <p class="eyebrow"><span aria-hidden="true"></span> All courses cleared</p>
-              <h2 id="finished-heading" class="message-title" tabindex="-1">Grill closed.</h2>
-              <p class="panel-copy" id="finish-score"></p>
-              <button type="button" class="action-button" id="restart">
-                <span class="icon icon-play" aria-hidden="true"></span> Run again
-              </button>
+            <section class="panel message-panel finish-panel victory-panel" id="finished-panel" aria-labelledby="finished-heading" hidden>
+              <div class="victory-heading">
+                <p class="eyebrow"><span aria-hidden="true"></span> All courses cleared</p>
+                <h2 id="finished-heading" class="message-title" tabindex="-1">Grill <span>closed.</span></h2>
+              </div>
+              <div class="victory-art">
+                <img class="finish-art" id="victory-trophy" src="./assets/victory-trophy.webp" width="900" height="900"
+                  alt="A golden burger trophy framed by checkered flags." loading="lazy" decoding="async" fetchpriority="low">
+              </div>
+              <div class="victory-summary">
+                <dl class="victory-results" aria-label="Final score">
+                  <div>
+                    <dt>Burgers burned</dt>
+                    <dd id="finish-burgers"></dd>
+                  </div>
+                  <div>
+                    <dt>Points</dt>
+                    <dd id="finish-score"></dd>
+                  </div>
+                </dl>
+                <button type="button" class="action-button end-action" id="restart">
+                  <span>Run again</span>
+                  <span class="end-action-mark" aria-hidden="true">↻</span>
+                </button>
+              </div>
             </section>
           </div>
         </div>

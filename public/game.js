@@ -160,7 +160,8 @@ function finishLevel() {
   const next = LEVELS[cleared];
   if (!next) {
     playCue('finish');
-    setText(byId('finish-score'), scoreSummary());
+    setText(byId('finish-burgers'), run.burned.toLocaleString('en-US'));
+    setText(byId('finish-score'), run.points.toLocaleString('en-US'));
     show('finished');
     return;
   }
@@ -178,6 +179,7 @@ function finishLevel() {
   }
   scene.prepare(next);
   sounds.prepareMusic(next.music);
+  if (cleared + 1 === LEVELS.length) byId('victory-trophy').loading = 'eager';
 }
 
 function tick(now) {

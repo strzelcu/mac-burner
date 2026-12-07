@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8f2e7">
+    <meta name="description" content="Jump barriers and torch burgers in MacBurner, a two-level arcade runner.">
+    <title>MacBurner — The Burger Run</title>
+    <link rel="icon" type="image/png" href="./assets/flame.png">
+    <link rel="preload" href="./assets/barlow-condensed-black-italic.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="preload" href="./assets/sunset-strip.webp" as="image">
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./game.js"></script>
+  </head>
+  <body>
+    <header class="masthead">
+      <div class="page-width masthead-inner">
+        <a class="brand" href="./" aria-label="MacBurner home">
+          <span class="brand-mark" aria-hidden="true"><span class="icon icon-flame"></span></span>
+          <span>MACBURNER</span>
+        </a>
+        <button class="sound-button" id="sound" type="button" aria-label="Sound effects" aria-pressed="false">
+          <span class="speaker" aria-hidden="true"></span>
+          <span id="sound-label">Sound off</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="page-width arcade">
+      <section class="cabinet" aria-label="MacBurner game">
+        <div class="hud">
+          <div class="stat level-stat">
+            <span class="stat-label">Level</span>
+            <strong><span id="level-number">01</span><small> / 02</small></strong>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Burgers burned</span>
+            <strong class="burger-stat">
+              <span class="icon icon-flame" aria-hidden="true"></span><span id="burgers">00</span>
+            </strong>
+          </div>
+          <div class="stat score-stat">
+            <span class="stat-label">Score</span>
+            <strong id="score">0000</strong>
+          </div>
+          <div class="hud-right">
+            <div class="course">
+              <label id="course-name" class="stat-label" for="progress">Sunset Strip</label>
+              <progress id="progress" value="0" max="100">0%</progress>
+            </div>
+            <div class="lives" id="lives" role="img" aria-label="3 lives left">
+              <span class="stat-label" aria-hidden="true">Lives</span>
+              <div class="hearts" aria-hidden="true">
+                <span class="heart"></span>
+                <span class="heart"></span>
+                <span class="heart"></span>
+              </div>
+            </div>
+            <button type="button" id="pause" class="pause-button" aria-label="Pause run" title="Pause (Esc)" disabled>
+              <span class="icon icon-pause" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="stage" id="stage" data-screen="title" tabindex="-1" aria-label="Running course">
+          <canvas id="scene" aria-hidden="true"></canvas>
+          <div class="overlay">
+            <section class="panel title-panel" id="title-panel" aria-labelledby="title-heading">
+              <p class="eyebrow"><span aria-hidden="true"></span> The Burger Run</p>
+              <h1 class="game-title" id="title-heading">Mac<span>Burner</span></h1>
+              <p class="panel-copy">Jump the barriers. Torch the burgers.</p>
+              <div class="panel-actions">
+                <button type="button" class="action-button" id="start">
+                  <span class="icon icon-play" aria-hidden="true"></span> Start run
+                </button>
+                <span class="key-hint">or press <kbd>Enter</kbd></span>
+              </div>
+            </section>
+
+            <section class="panel message-panel" id="paused-panel" aria-labelledby="paused-heading" hidden>
+              <h2 id="paused-heading" class="message-title">Run paused</h2>
+              <p class="panel-copy">Even your burgers need a breather.</p>
+              <button type="button" class="action-button" id="resume">
+                <span class="icon icon-play" aria-hidden="true"></span> Resume run
+              </button>
+            </section>
+
+            <section class="panel message-panel" id="next-panel" aria-labelledby="next-heading" hidden>
+              <p class="eyebrow"><span aria-hidden="true"></span> Sunset Strip cleared</p>
+              <h2 id="next-heading" class="message-title">Midnight Mile</h2>
+              <p class="panel-copy">The lights are on and the pace is picking up.</p>
+              <button type="button" class="action-button" id="next">
+                <span class="icon icon-play" aria-hidden="true"></span> Start level 2
+              </button>
+            </section>
+
+            <section class="panel message-panel" id="crashed-panel" aria-labelledby="crashed-heading" hidden>
+              <h2 id="crashed-heading" class="message-title">You’re toasted.</h2>
+              <p class="panel-copy" id="retry-copy"></p>
+              <button type="button" class="action-button" id="retry">
+                <span class="icon icon-play" aria-hidden="true"></span> Retry level
+              </button>
+            </section>
+
+            <section class="panel message-panel finish-panel" id="finished-panel" aria-labelledby="finished-heading" hidden>
+              <p class="eyebrow"><span aria-hidden="true"></span> Both levels cleared</p>
+              <h2 id="finished-heading" class="message-title">Stop playing <span>and go running.</span></h2>
+              <p class="panel-copy">Your sneakers say it’s their turn.</p>
+              <p class="finish-score" id="finish-score"></p>
+              <button type="button" class="action-button" id="replay">
+                <span class="icon icon-play" aria-hidden="true"></span> Back to start
+              </button>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <section class="controls" aria-label="Game controls">
+        <span class="controls-label" aria-hidden="true">Controls</span>
+        <div class="control-buttons">
+          <button type="button" class="control" id="jump" aria-keyshortcuts="Space ArrowUp" disabled>
+            <kbd aria-hidden="true">Space</kbd>
+            <span class="icon icon-up touch-icon" aria-hidden="true"></span>
+            <span>Jump</span>
+          </button>
+          <button type="button" class="control" id="burn" aria-keyshortcuts="X" disabled>
+            <kbd aria-hidden="true">X</kbd>
+            <span class="icon icon-flame touch-icon" aria-hidden="true"></span>
+            <span>Burn</span>
+          </button>
+          <button type="button" class="control pause-control" id="pause-control" aria-keyshortcuts="Escape" disabled>
+            <kbd aria-hidden="true">Esc</kbd>
+            <span id="pause-control-label">Pause</span>
+          </button>
+        </div>
+        <p class="control-tip"><span class="icon icon-flame" aria-hidden="true"></span> A glowing burger is close enough to burn.</p>
+      </section>
+      <p class="visually-hidden" id="announcement" role="status"></p>
+      <noscript><p>Enable JavaScript to play MacBurner.</p></noscript>
+    </main>
+  </body>
+</html>

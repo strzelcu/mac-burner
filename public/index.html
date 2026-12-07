@@ -28,7 +28,7 @@
 
     <main class="page-width arcade">
       <section class="cabinet" aria-label="MacBurner game">
-        <div class="hud">
+        <div class="hud" id="hud">
           <div class="stat level-stat">
             <span class="stat-label">Level</span>
             <strong><span id="level-number">01</span><small> / 10</small></strong>
@@ -103,9 +103,14 @@
             </section>
 
             <section class="panel message-panel finish-panel" id="finished-panel" aria-labelledby="finished-heading" hidden>
-              <h2 id="finished-heading" class="message-title" tabindex="-1">Stop playing <span>and go running.</span></h2>
-              <p class="panel-copy">Level 3 is outside. Lace up and burn those burgers for real.</p>
-              <p class="finish-score" id="finish-score"></p>
+              <div>
+                <p class="eyebrow"><span aria-hidden="true"></span> Level 3 is outside.</p>
+                <h2 id="finished-heading" class="message-title" tabindex="-1">Stop playing <span>and go running.</span></h2>
+                <p class="finish-call">Go and burn those burgers!</p>
+                <p class="finish-score" id="finish-score"></p>
+              </div>
+              <img class="finish-art" src="./assets/outdoor-finish.webp" width="900" height="900"
+                alt="A running shoe launching out of a flaming burger." decoding="async" fetchpriority="low">
             </section>
           </div>
         </div>

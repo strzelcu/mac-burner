@@ -307,39 +307,6 @@ function drawTitle(ctx, width, runner, burger) {
   }
 }
 
-function drawVictory(ctx, width, burger) {
-  const narrow = width < 610;
-  const x = width * .78;
-  const size = narrow ? 3.3 : 6.9;
-  const y = GROUND - (narrow ? 52 : 117);
-  shadow(ctx, x, 22 * size);
-  ctx.save();
-  ctx.translate(Math.round(x), Math.round(y));
-  ctx.scale(size, size);
-  pixelLine(ctx, INK, 4, [[-5, 4], [-8, 12], [-13, 14]]);
-  pixelLine(ctx, INK, 4, [[5, 4], [11, 10], [11, 16]]);
-  pixelLine(ctx, '#e5a56a', 2, [[-5, 4], [-8, 12], [-13, 14]]);
-  pixelLine(ctx, '#f5bc76', 2, [[5, 4], [11, 10], [11, 16]]);
-  box(ctx, INK, -16, 13, 8, 4);
-  box(ctx, '#f4d0be', -15, 13, 6, 3);
-  box(ctx, INK, 9, 15, 9, 5);
-  box(ctx, CREAM, 10, 15, 7, 4);
-  box(ctx, '#ef7655', 10, 15, 2, 3);
-  pixelLine(ctx, INK, 3, [[-8, -1], [-13, 0], [-16, -4]]);
-  pixelLine(ctx, '#ee9a60', 1, [[-8, -1], [-13, 0], [-16, -4]]);
-  pixelLine(ctx, INK, 3, [[8, -1], [12, 1], [16, -2]]);
-  pixelLine(ctx, '#ffd488', 1, [[8, -1], [12, 1], [16, -2]]);
-  drawBurger(ctx, burger, 0, 0, 1);
-  box(ctx, CREAM, -5, -4, 3, 3);
-  box(ctx, CREAM, 1, -4, 3, 3);
-  box(ctx, INK, -3, -3, 1, 2);
-  box(ctx, INK, 3, -3, 1, 2);
-  box(ctx, INK, -2, 1, 4, 2);
-  drawGlint(ctx, -15, -12, 1, '#ffc770');
-  drawGlint(ctx, 14, -9, 1, '#f9aabb');
-  ctx.restore();
-}
-
 export function createScene(canvas, onLoad) {
   const ctx = canvas.getContext('2d', { alpha: false });
   const backgrounds = LEVELS.map(({ image }) => {
@@ -378,11 +345,7 @@ export function createScene(canvas, onLoad) {
       drawTitle(ctx, width, runners, burger);
       return;
     }
-    if (screen === 'finished') {
-      drawVictory(ctx, width, burger);
-      return;
-    }
-    if (screen === 'next') return;
+    if (cover) return;
 
     const runnerX = Math.min(153, width * .17);
     const project = (distance) => runnerX + distance - run.distance;

@@ -4,6 +4,7 @@ import { createScene } from './scene.js';
 const byId = (id) => document.getElementById(id);
 const stage = byId('stage');
 const brand = byId('brand');
+const hud = byId('hud');
 const controls = byId('controls');
 const finishHeading = byId('finished-heading');
 const panels = ['title', 'paused', 'next', 'crashed', 'finished'].map((name) => byId(`${name}-panel`));
@@ -107,6 +108,7 @@ function show(nextScreen, focus = true) {
   pause.firstElementChild.className = `icon ${paused ? 'icon-play' : 'icon-pause'}`;
   setText(pauseLabel, paused ? 'Resume' : 'Pause');
   if (finished) {
+    hud.hidden = true;
     controls.hidden = true;
     sound.hidden = true;
     brand.removeAttribute('href');
@@ -115,7 +117,7 @@ function show(nextScreen, focus = true) {
   syncHud();
   draw();
 
-  if (focus) (primary[screen] ?? (finished ? finishHeading : stage)).focus({ preventScroll: true });
+  if (focus) (primary[screen] ?? (finished ? finishHeading : stage)).focus({ preventScroll: !finished });
   if (running) frame = requestAnimationFrame(tick);
 }
 

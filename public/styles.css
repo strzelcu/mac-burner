@@ -227,12 +227,12 @@ progress::-moz-progress-bar { background: var(--rust); border-radius: 20px; }
 .stage[data-screen='title'] .overlay {
   background: linear-gradient(90deg, #28111fdb 0%, #321522a1 29%, #401a292e 56%, transparent 76%);
 }
-.stage:is([data-screen='paused'], [data-screen='next'], [data-screen='crashed']) .overlay {
+.stage:is([data-screen='paused'], [data-screen='next'], [data-screen='crashed'], [data-screen='finished']) .overlay {
   justify-content: center;
   background: #211324cb;
 }
-.stage[data-screen='finished'] { height: clamp(507px, 44vw, 588px); }
-.stage[data-screen='finished'] .overlay {
+.stage[data-screen='surprise'] { height: clamp(507px, 44vw, 588px); }
+.stage[data-screen='surprise'] .overlay {
   background:
     radial-gradient(ellipse at 82% 61%, #ec58263d, transparent 56%),
     linear-gradient(104deg, #1d0f18fa 18%, #261018ed 57%, #561b2a94);
@@ -344,6 +344,8 @@ progress::-moz-progress-bar { background: var(--rust); border-radius: 20px; }
   font: 700 12px/1.4 var(--mono);
   letter-spacing: .025em;
 }
+.finish-panel .action-button { max-width: 100%; margin-top: 20px; }
+.finish-panel .action-button .icon { flex-shrink: 0; }
 .finish-art {
   display: block;
   width: 100%;
@@ -506,8 +508,8 @@ progress::-moz-progress-bar { background: var(--rust); border-radius: 20px; }
     align-items: flex-start;
     background: linear-gradient(125deg, #26111fe8, #311322a6 44%, #491e2c36 72%, transparent);
   }
-  .stage[data-screen='finished'] { height: auto; }
-  .stage[data-screen='finished'] .overlay {
+  .stage[data-screen='surprise'] { height: auto; }
+  .stage[data-screen='surprise'] .overlay {
     position: relative;
     inset: auto;
     height: auto;

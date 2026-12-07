@@ -1,19 +1,25 @@
-import { advance, createRun, fireFlame, LEVELS, queueJump } from './runner.js';
-import { createScene } from './scene.js';
-import { createSounds } from './sound.js';
+import { advance, createRun, fireFlame, LEVELS, queueJump } from './runner.js?v=10';
+import { createScene } from './scene.js?v=10';
+import { createSounds } from './sound.js?v=10';
 
 const byId = (id) => document.getElementById(id);
 const stage = byId('stage');
 const brand = byId('brand');
+const homeHref = brand.getAttribute('href');
+const homeLabel = brand.getAttribute('aria-label');
 const hud = byId('hud');
 const controls = byId('controls');
-const finishHeading = byId('finished-heading');
-const panels = ['title', 'paused', 'next', 'crashed', 'finished'].map((name) => byId(`${name}-panel`));
+const endingHeadings = {
+  surprise: byId('surprise-heading'),
+  finished: byId('finished-heading'),
+};
+const panels = ['title', 'paused', 'next', 'crashed', 'surprise', 'finished'].map((name) => byId(`${name}-panel`));
 const primary = {
   title: byId('start'),
   paused: byId('resume'),
   next: byId('next'),
   crashed: byId('retry'),
+  finished: byId('restart'),
 };
 const moves = {
   jump: { button: byId('jump'), jumps: true },
@@ -44,7 +50,8 @@ let soundEnabled = true;
 let soundAttempt = 0;
 
 const scene = createScene(byId('scene'), draw);
-const sounds = createSounds(requestSoundTap);
+const sounds = createSounds(run.level.music, requestSoundTap);
+byId('level-total').textContent = LEVELS.length;
 
 function draw() {
   scene.draw(run, screen);
@@ -65,11 +72,12 @@ function requestSoundTap() {
 async function activateSound(cue) {
   if (!soundEnabled) return;
   const attempt = ++soundAttempt;
+  const cueScreen = screen;
   try {
     const ready = sounds.resume();
     if (screen === 'running') sounds.playMusic();
     await ready;
-    if (attempt === soundAttempt && cue && screen !== 'finished') playCue(cue);
+    if (attempt === soundAttempt && cue && cueScreen === screen) playCue(cue);
   } catch {
     if (attempt === soundAttempt) requestSoundTap();
   }
@@ -102,7 +110,9 @@ function show(nextScreen, focus = true) {
   panels.forEach((panel) => { panel.hidden = panel.id !== `${screen}-panel`; });
   const running = screen === 'running';
   const paused = screen === 'paused';
+  const surprise = screen === 'surprise';
   const finished = screen === 'finished';
+  const ending = surprise || finished;
   if (!running) sounds.pauseMusic();
   for (const { button } of playControls) button.disabled = !running;
   pause.disabled = pauseControl.disabled = !running && !paused;
@@ -110,25 +120,61 @@ function show(nextScreen, focus = true) {
   pause.title = paused ? 'Resume (Esc)' : 'Pause (Esc)';
   pause.firstElementChild.className = `icon ${paused ? 'icon-play' : 'icon-pause'}`;
   setText(pauseLabel, paused ? 'Resume' : 'Pause');
-  if (finished) {
-    hud.hidden = true;
-    controls.hidden = true;
-    sound.hidden = true;
+  hud.hidden = controls.hidden = sound.hidden = ending;
+  if (ending) {
     brand.removeAttribute('href');
     brand.removeAttribute('aria-label');
+  } else {
+    brand.setAttribute('href', homeHref);
+    brand.setAttribute('aria-label', homeLabel);
   }
   syncHud();
   draw();
 
-  if (focus) (primary[screen] ?? (finished ? finishHeading : stage)).focus({ preventScroll: !finished });
+  if (focus) {
+    const target = endingHeadings[screen] ?? primary[screen] ?? stage;
+    target.focus({ preventScroll: !ending });
+  }
   if (running) frame = requestAnimationFrame(tick);
 }
 
 function startLevel(index) {
+  const returning = screen === 'surprise' || screen === 'finished';
   run = createRun(index, checkpoint);
+  sounds.selectMusic(run.level.music);
   announcement.textContent = `Level ${index + 1}. ${run.level.name}.`;
   show('running');
+  if (returning) window.scrollTo(0, 0);
   activateSound('start');
+}
+
+function scoreSummary() {
+  const burgers = `${run.burned} ${run.burned === 1 ? 'burger' : 'burgers'} burned`;
+  return `${burgers} · ${run.points.toLocaleString('en-US')} points`;
+}
+
+function finishLevel() {
+  const cleared = run.levelIndex + 1;
+  const next = LEVELS[cleared];
+  if (!next) {
+    playCue('finish');
+    setText(byId('finish-score'), scoreSummary());
+    show('finished');
+    return;
+  }
+  if (cleared === 2) {
+    playCue('finish');
+    setText(byId('surprise-score'), scoreSummary());
+    show('surprise');
+  } else {
+    playCue('clear');
+    setText(byId('cleared-course'), `${run.level.name} cleared`);
+    setText(byId('next-heading'), next.name);
+    setText(byId('next-copy'), next.intro);
+    setText(byId('next-label'), `Start level ${cleared + 1}`);
+    show('next');
+  }
+  sounds.prepareMusic(next.music);
 }
 
 function tick(now) {
@@ -150,15 +196,7 @@ function tick(now) {
       return;
     }
     if (run.distance >= run.level.length) {
-      if (run.levelIndex + 1 === LEVELS.length) {
-        playCue('finish');
-        const burgers = `${run.burned} ${run.burned === 1 ? 'burger' : 'burgers'} burned`;
-        byId('finish-score').textContent = `${burgers} · ${run.points.toLocaleString('en-US')} points`;
-        show('finished');
-      } else {
-        playCue('clear');
-        show('next');
-      }
+      finishLevel();
       return;
     }
   }
@@ -188,13 +226,23 @@ function playMove({ button, jumps, burns }) {
   if (jumps || fired) tap(button);
 }
 
-primary.title.addEventListener('click', () => startLevel(0));
-primary.paused.addEventListener('click', togglePause);
-primary.next.addEventListener('click', () => {
+function startNewRun() {
+  checkpoint = { points: 0, burned: 0 };
+  startLevel(0);
+}
+
+function startNextLevel() {
+  if (screen !== 'next' && screen !== 'surprise') return;
   checkpoint = { points: run.points, burned: run.burned };
   startLevel(run.levelIndex + 1);
-});
+}
+
+primary.title.addEventListener('click', startNewRun);
+primary.paused.addEventListener('click', togglePause);
+primary.next.addEventListener('click', startNextLevel);
+byId('keep-playing').addEventListener('click', startNextLevel);
 primary.crashed.addEventListener('click', () => startLevel(run.levelIndex));
+primary.finished.addEventListener('click', startNewRun);
 for (const move of playControls) {
   move.button.addEventListener('pointerdown', (event) => {
     if (event.button !== 0) return;

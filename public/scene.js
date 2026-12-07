@@ -1,4 +1,4 @@
-import { burgerInReach, FLAME_REACH, LEVELS } from './runner.js';
+import { burgerInReach, FLAME_REACH, LEVELS } from './runner.js?v=10';
 
 const HEIGHT = 480;
 const GROUND = 410;
@@ -309,12 +309,14 @@ function drawTitle(ctx, width, runner, burger) {
 
 export function createScene(canvas, onLoad) {
   const ctx = canvas.getContext('2d', { alpha: false });
-  const backgrounds = LEVELS.map(({ image }) => {
+  const backgrounds = new Map();
+  for (const { look } of LEVELS) {
+    if (backgrounds.has(look.image)) continue;
     const background = new Image();
     background.addEventListener('load', onLoad);
-    background.src = new URL(`./assets/${image}`, import.meta.url);
-    return background;
-  });
+    background.src = new URL(`./assets/${look.image}`, import.meta.url);
+    backgrounds.set(look.image, background);
+  }
   const runners = POSES.map(runnerSprite);
   const burger = sprite(21, 16, (spriteContext) => {
     BURGER_PIXELS.forEach((row, y) => {
@@ -336,9 +338,11 @@ export function createScene(canvas, onLoad) {
   }
 
   function draw(run, screen) {
-    const night = run.levelIndex === 1 || screen === 'next';
-    const cover = ['title', 'next', 'finished'].includes(screen);
-    drawBackdrop(ctx, backgrounds[Number(night)], width, run.distance, night, cover);
+    const level = screen === 'next' ? LEVELS[run.levelIndex + 1] : run.level;
+    const { image, night, tint } = level.look;
+    const cover = screen === 'title' || screen === 'next' || screen === 'surprise' || screen === 'finished';
+    drawBackdrop(ctx, backgrounds.get(image), width, run.distance, night, cover);
+    if (tint) box(ctx, tint, 0, 0, width, GROUND);
     drawRoad(ctx, width, cover ? 0 : run.distance, night);
 
     if (screen === 'title') {

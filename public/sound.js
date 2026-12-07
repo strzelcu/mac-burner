@@ -1,5 +1,5 @@
 const effectsUrl = new URL('./assets/arcade-sounds.mp3', import.meta.url);
-const musicUrl = new URL('./assets/macburner-theme.mp3', import.meta.url);
+const musicUrl = (file) => new URL(`./assets/${file}`, import.meta.url);
 
 // The sprite has a silent first second for HTML audio startup, then one slot per cue.
 const cueOffsets = { on: 1, start: 2, jump: 3, flame: 4, burn: 5, hit: 6, clear: 7, finish: 8 };
@@ -22,30 +22,41 @@ async function fetchAudio(url) {
   }
 }
 
-function decodeTracks(context, tracks) {
-  return Promise.all(tracks.map((bytes) => new Promise((resolve, reject) => {
+function decodeAudio(context, bytes) {
+  return new Promise((resolve, reject) => {
     if (!bytes) {
       reject(new Error('Audio could not be loaded'));
       return;
     }
     context.decodeAudioData(bytes.slice(0), resolve, reject)?.then(resolve, reject);
-  })));
+  });
 }
 
-function createWebSounds() {
+function prepareAudio(url, OfflineContext) {
+  const download = fetchAudio(url);
+  // Prepare the buffer while the title or intermission is visible, without opening device audio.
+  const prepared = OfflineContext
+    ? download.then((bytes) => decodeAudio(new OfflineContext(1, 1, 32000), bytes)).catch(() => null)
+    : Promise.resolve(null);
+  let loading;
+  return (context) => {
+    loading ??= prepared.then((buffer) => buffer ?? download.then((bytes) => decodeAudio(context, bytes)));
+    return loading;
+  };
+}
+
+function createWebSounds(firstMusic) {
   const AudioContext = window.AudioContext ?? window.webkitAudioContext;
   const OfflineContext = window.OfflineAudioContext ?? window.webkitOfflineAudioContext;
-  const downloads = AudioContext && Promise.all([fetchAudio(effectsUrl), fetchAudio(musicUrl)]);
-  // Decode during the title screen without opening a device audio stream.
-  const prepared = downloads && OfflineContext
-    ? downloads.then((tracks) => decodeTracks(new OfflineContext(1, 1, 32000), tracks)).catch(() => null)
-    : Promise.resolve(null);
+  const loadEffects = AudioContext && prepareAudio(effectsUrl, OfflineContext);
+  const musicTrack = (file) => ({ file, load: AudioContext && prepareAudio(musicUrl(file), OfflineContext) });
 
   let context;
   let output;
-  let loading;
+  let effectsReady;
   let effects;
-  let theme;
+  let selected = musicTrack(firstMusic);
+  let upcoming;
   let muted = false;
   let musicRequested = false;
   let loop;
@@ -53,9 +64,9 @@ function createWebSounds() {
   let loopStarted = 0;
 
   function beginLoop() {
-    if (!musicRequested || muted || loop || !theme || context.state !== 'running') return;
+    if (!musicRequested || muted || loop || !selected.buffer || context?.state !== 'running') return;
     const source = context.createBufferSource();
-    source.buffer = theme;
+    source.buffer = selected.buffer;
     source.loop = true;
     source.connect(output);
     loopStarted = context.currentTime;
@@ -65,10 +76,30 @@ function createWebSounds() {
 
   function stopLoop() {
     if (!loop) return;
-    loopOffset = (loopOffset + context.currentTime - loopStarted) % theme.duration;
+    loopOffset = (loopOffset + context.currentTime - loopStarted) % loop.buffer.duration;
     loop.stop();
     loop.disconnect();
     loop = undefined;
+  }
+
+  function loadMusic() {
+    const track = selected;
+    return track.load(context).then((buffer) => {
+      track.buffer = buffer;
+      beginLoop();
+    });
+  }
+
+  function prepareMusic(file) {
+    if (file !== selected.file && file !== upcoming?.file) upcoming = musicTrack(file);
+  }
+
+  function selectMusic(file) {
+    stopLoop();
+    loopOffset = 0;
+    if (file === selected.file) return;
+    selected = upcoming?.file === file ? upcoming : musicTrack(file);
+    upcoming = undefined;
   }
 
   function resume() {
@@ -92,13 +123,8 @@ function createWebSounds() {
       });
     }
 
-    loading ??= prepared
-      .then((tracks) => tracks ?? downloads.then((files) => decodeTracks(context, files)))
-      .then(([soundEffects, soundtrack]) => {
-        effects = soundEffects;
-        theme = soundtrack;
-      });
-    return Promise.all([unlocked, loading]).then(beginLoop);
+    effectsReady ??= loadEffects(context).then((buffer) => { effects = buffer; });
+    return Promise.all([unlocked, effectsReady, loadMusic()]).then(beginLoop);
   }
 
   function setMuted(value) {
@@ -118,7 +144,8 @@ function createWebSounds() {
 
   function playMusic() {
     musicRequested = true;
-    beginLoop();
+    if (context && !selected.buffer) loadMusic().catch(() => {});
+    else beginLoop();
   }
 
   function pauseMusic() {
@@ -126,12 +153,14 @@ function createWebSounds() {
     stopLoop();
   }
 
-  return { resume, setMuted, play, playMusic, pauseMusic };
+  return { resume, setMuted, play, prepareMusic, selectMusic, playMusic, pauseMusic };
 }
 
-function createMediaSounds(onBlocked) {
+function createMediaSounds(firstMusic, onBlocked) {
   let clip;
   let music;
+  let selected = firstMusic;
+  let musicFile;
   let unlocked = false;
   let muted = false;
   let stopTime = 0;
@@ -165,13 +194,29 @@ function createMediaSounds(onBlocked) {
     }
   }
 
+  function prepareMusic(file) {
+    if (musicFile === file) return;
+    if (!music) {
+      music = new Audio(musicUrl(file));
+      music.loop = true;
+      music.preload = 'auto';
+    } else {
+      music.src = musicUrl(file);
+    }
+    musicFile = file;
+  }
+
+  function selectMusic(file) {
+    pauseMusic();
+    selected = file;
+    if (musicFile === file && music.currentTime > 0) music.currentTime = 0;
+    else if (!muted) prepareMusic(file);
+  }
+
   function playMusic() {
     if (muted) return;
     try {
-      if (!music) {
-        music = new Audio(musicUrl);
-        music.loop = true;
-      }
+      prepareMusic(selected);
       music.play()?.catch(() => {});
     } catch {
       // The next Start or Resume press can retry the music.
@@ -224,12 +269,13 @@ function createMediaSounds(onBlocked) {
     }, 0);
   }
 
-  return { resume, setMuted, play, playMusic, pauseMusic };
+  return { resume, setMuted, play, prepareMusic, selectMusic, playMusic, pauseMusic };
 }
 
-export function createSounds(onBlocked) {
-  const web = createWebSounds();
+export function createSounds(firstMusic, onBlocked) {
+  const web = createWebSounds(firstMusic);
   let player = web;
+  let selected = firstMusic;
   let starting;
   let muted = false;
   let musicRequested = false;
@@ -237,7 +283,7 @@ export function createSounds(onBlocked) {
   function useMedia() {
     web.setMuted(true);
     web.pauseMusic();
-    player = createMediaSounds(onBlocked);
+    player = createMediaSounds(selected, onBlocked);
     player.setMuted(muted);
   }
 
@@ -263,6 +309,15 @@ export function createSounds(onBlocked) {
     player.setMuted(muted);
   }
 
+  function prepareMusic(file) {
+    if (!muted) player.prepareMusic(file);
+  }
+
+  function selectMusic(file) {
+    selected = file;
+    player.selectMusic(file);
+  }
+
   function playMusic() {
     musicRequested = true;
     player.playMusic();
@@ -283,5 +338,5 @@ export function createSounds(onBlocked) {
     }
   }
 
-  return { resume, setMuted, play, playMusic, pauseMusic };
+  return { resume, setMuted, play, prepareMusic, selectMusic, playMusic, pauseMusic };
 }

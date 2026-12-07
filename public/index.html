@@ -27,8 +27,8 @@
     <link rel="icon" type="image/png" href="./assets/flame.png">
     <link rel="preload" href="./assets/barlow-condensed-black-italic.ttf" as="font" type="font/ttf" crossorigin>
     <link rel="preload" href="./assets/sunset-strip.webp" as="image">
-    <link rel="stylesheet" href="./styles.css">
-    <script type="module" src="./game.js"></script>
+    <link rel="stylesheet" href="./styles.css?v=10">
+    <script type="module" src="./game.js?v=10"></script>
   </head>
   <body>
     <header class="masthead">
@@ -49,7 +49,7 @@
         <div class="hud" id="hud">
           <div class="stat level-stat">
             <span class="stat-label">Level</span>
-            <strong><span id="level-number">01</span><small> / 10</small></strong>
+            <strong><span id="level-number">01</span><small> / <span id="level-total">10</span></small></strong>
           </div>
           <div class="stat">
             <span class="stat-label">Burgers burned</span>
@@ -104,11 +104,11 @@
             </section>
 
             <section class="panel message-panel" id="next-panel" aria-labelledby="next-heading" hidden>
-              <p class="eyebrow"><span aria-hidden="true"></span> Sunset Strip cleared</p>
-              <h2 id="next-heading" class="message-title">Midnight Mile</h2>
-              <p class="panel-copy">The lights are on and the pace is picking up.</p>
+              <p class="eyebrow"><span aria-hidden="true"></span> <b id="cleared-course"></b></p>
+              <h2 id="next-heading" class="message-title"></h2>
+              <p class="panel-copy" id="next-copy"></p>
               <button type="button" class="action-button" id="next">
-                <span class="icon icon-play" aria-hidden="true"></span> Start level 2
+                <span class="icon icon-play" aria-hidden="true"></span> <span id="next-label"></span>
               </button>
             </section>
 
@@ -120,15 +120,27 @@
               </button>
             </section>
 
-            <section class="panel message-panel finish-panel" id="finished-panel" aria-labelledby="finished-heading" hidden>
+            <section class="panel message-panel finish-panel" id="surprise-panel" aria-labelledby="surprise-heading" hidden>
               <div>
                 <p class="eyebrow"><span aria-hidden="true"></span> Level 3 is outside.</p>
-                <h2 id="finished-heading" class="message-title" tabindex="-1">Stop playing <span>and go running.</span></h2>
+                <h2 id="surprise-heading" class="message-title" tabindex="-1">Stop playing <span>and go running.</span></h2>
                 <p class="finish-call">Go and burn those burgers!</p>
-                <p class="finish-score" id="finish-score"></p>
+                <p class="finish-score" id="surprise-score"></p>
+                <button type="button" class="action-button" id="keep-playing">
+                  <span class="icon icon-play" aria-hidden="true"></span> Fuck it. I want to be fat
+                </button>
               </div>
               <img class="finish-art" src="./assets/outdoor-finish.webp" width="900" height="900"
                 alt="A running shoe launching out of a flaming burger." decoding="async" fetchpriority="low">
+            </section>
+
+            <section class="panel message-panel" id="finished-panel" aria-labelledby="finished-heading" hidden>
+              <p class="eyebrow"><span aria-hidden="true"></span> All courses cleared</p>
+              <h2 id="finished-heading" class="message-title" tabindex="-1">Grill closed.</h2>
+              <p class="panel-copy" id="finish-score"></p>
+              <button type="button" class="action-button" id="restart">
+                <span class="icon icon-play" aria-hidden="true"></span> Run again
+              </button>
             </section>
           </div>
         </div>

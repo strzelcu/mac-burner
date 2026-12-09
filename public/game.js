@@ -24,6 +24,7 @@ const primary = {
   crashed: byId('retry'),
   finished: byId('restart'),
 };
+const keepPlaying = byId('keep-playing');
 const moves = {
   jump: { button: byId('jump'), jumps: true },
   burn: { button: byId('burn'), burns: true },
@@ -180,6 +181,9 @@ function openOutsideBonus() {
 
 function equipGoldenLaces() {
   scene.equipGoldenLaces();
+  const actionLabel = 'Let’s check those golden laces in action';
+  setText(keepPlaying.firstElementChild, actionLabel);
+  setText(primary.finished.firstElementChild, actionLabel);
   for (const status of document.querySelectorAll('[data-golden-laces]')) status.hidden = false;
 }
 
@@ -278,7 +282,7 @@ function startNextLevel() {
 primary.title.addEventListener('click', startNewRun);
 primary.paused.addEventListener('click', togglePause);
 primary.next.addEventListener('click', startNextLevel);
-byId('keep-playing').addEventListener('click', startNextLevel);
+keepPlaying.addEventListener('click', startNextLevel);
 byId('surprise-outside').addEventListener('click', openOutsideBonus);
 byId('victory-outside').addEventListener('click', openOutsideBonus);
 primary.crashed.addEventListener('click', () => startLevel(run.levelIndex));

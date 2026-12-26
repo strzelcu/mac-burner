@@ -653,13 +653,11 @@ progress::-moz-progress-bar { background: var(--rust); border-radius: 20px; }
 .footer-brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 0.65rem;
   color: var(--ink);
-  font-size: 15px;
-  font-weight: 750;
+  font-size: 1rem;
   text-decoration: none;
 }
-.footer-brand:hover { text-decoration: underline; }
 .footer-brand img { flex: 0 0 48px; object-fit: contain; }
 .footer-info p { margin: 0; }
 .footer-links {

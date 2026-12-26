@@ -1,6 +1,6 @@
 # MacBurner Live
 
-MacBurner Live is a browser runner. Jump street barriers and torch airborne burgers as you race through the city.
+MacBurner Live is a browser runner. Jump street barriers and torch burgers, fries, and cola as you race through the city.
 
 ## Play
 
@@ -15,7 +15,7 @@ Run `npm start` with Node.js 20 or newer and open <http://localhost:3000>. There
 | Burn | X | Burn |
 | Pause or resume | Esc | Pause or Resume |
 
-Your runner moves automatically. A burger glows when it comes within reach of your flame. Jump to reach the higher burgers and earn 100 points for each one you burn. You have three lives per level. If you run out, you can retry the current course.
+Your runner moves automatically. Items glow within reach of your flame. Fries are worth 50 points, burgers 100, and cola 150. Jump to reach cola and other high targets. You have three lives per level. If you run out, you can retry the current course.
 
 The optional Outside Bonus is a five-minute walk, easy jog, and walk. Start the loop, pocket your phone, and check in when you get back to equip golden laces on your arcade runner. The timer follows elapsed time when the tab is in the background. Your browser session remembers the timer, the arcade score you left with, and your laces.
 

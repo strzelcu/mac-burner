@@ -178,8 +178,8 @@ button:not(:disabled) { cursor: pointer; }
 }
 .level-stat strong { color: var(--rust); }
 .stat small { color: var(--muted); font-size: 15px; letter-spacing: -.035em; }
-.burger-stat { display: flex; align-items: center; gap: 7px; }
-.burger-stat .icon { width: 13px; height: 15px; color: var(--rust); }
+.burned-stat { display: flex; align-items: center; gap: 7px; }
+.burned-stat .icon { width: 13px; height: 15px; color: var(--rust); }
 
 .hud-right {
   display: flex;
@@ -719,8 +719,8 @@ progress::-moz-progress-bar { background: var(--rust); border-radius: 20px; }
   .stat strong { font-size: 20px; }
   .stat-label { font-size: 8px; letter-spacing: .06em; }
   .stat small { font-size: 12px; }
-  .burger-stat { gap: 4px; }
-  .burger-stat .icon { width: 10px; height: 12px; }
+  .burned-stat { gap: 4px; }
+  .burned-stat .icon { width: 10px; height: 12px; }
   .course { grid-row: 2; grid-column: 1 / 4; width: auto; gap: 5px; margin-right: 12px; }
   progress { height: 6px; }
   .lives { grid-row: 2; grid-column: 4; justify-items: end; gap: 4px; }

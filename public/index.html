@@ -27,8 +27,8 @@
     <link rel="icon" type="image/png" href="./assets/flame.png">
     <link rel="preload" href="./assets/barlow-condensed-black-italic.ttf" as="font" type="font/ttf" crossorigin>
     <link rel="preload" href="./assets/sunset-strip.webp" as="image">
-    <link rel="stylesheet" href="./styles.css?v=16">
-    <script type="module" src="./game.js?v=15"></script>
+    <link rel="stylesheet" href="./styles.css?v=17">
+    <script type="module" src="./game.js?v=16"></script>
   </head>
   <body>
     <header class="masthead">
@@ -52,9 +52,9 @@
             <strong><span id="level-number">01</span><small> / <span id="level-total">10</span></small></strong>
           </div>
           <div class="stat">
-            <span class="stat-label">Burgers burned</span>
-            <strong class="burger-stat">
-              <span class="icon icon-flame" aria-hidden="true"></span><span id="burgers">00</span>
+            <span class="stat-label">Items burned</span>
+            <strong class="burned-stat">
+              <span class="icon icon-flame" aria-hidden="true"></span><span id="burned-items">00</span>
             </strong>
           </div>
           <div class="stat score-stat">
@@ -154,8 +154,8 @@
               <div class="victory-summary">
                 <dl class="victory-results" aria-label="Final score">
                   <div>
-                    <dt>Burgers burned</dt>
-                    <dd id="finish-burgers"></dd>
+                    <dt>Items burned</dt>
+                    <dd id="finish-items"></dd>
                   </div>
                   <div>
                     <dt>Points</dt>
@@ -227,7 +227,7 @@
             <span id="pause-control-label">Pause</span>
           </button>
         </div>
-        <p class="control-tip"><span class="icon icon-flame" aria-hidden="true"></span> A glowing burger is close enough to burn.</p>
+        <p class="control-tip"><span class="icon icon-flame" aria-hidden="true"></span><span id="food-values"></span></p>
       </section>
       <p class="visually-hidden" id="announcement" role="status"></p>
       <noscript><p>Enable JavaScript to play MacBurner Live.</p></noscript>

@@ -1,6 +1,6 @@
-import { advance, createRun, fireFlame, LEVELS, queueJump } from './runner.js?v=11';
+import { advance, createRun, fireFlame, FOOD_TYPES, LEVELS, queueJump } from './runner.js?v=16';
 import { createOutsideBonus } from './outside.js';
-import { createScene } from './scene.js?v=14';
+import { createScene } from './scene.js?v=16';
 import { createSounds } from './sound.js?v=11';
 
 const byId = (id) => document.getElementById(id);
@@ -38,7 +38,7 @@ const sound = byId('sound');
 const soundLabel = byId('sound-label');
 const levelNumber = byId('level-number');
 const courseName = byId('course-name');
-const burgerCount = byId('burgers');
+const burnedItems = byId('burned-items');
 const score = byId('score');
 const progress = byId('progress');
 const lives = byId('lives');
@@ -62,6 +62,9 @@ if (outside.savedRun) {
 const scene = createScene(byId('scene'), draw);
 const sounds = createSounds(run.level.music, requestSoundTap);
 byId('level-total').textContent = LEVELS.length;
+byId('food-values').textContent = Object.values(FOOD_TYPES)
+  .map(({ label, points }) => `${label} +${points}`)
+  .join(' · ');
 
 function draw() {
   scene.draw(run, screen);
@@ -100,7 +103,7 @@ function setText(element, value) {
 function syncHud() {
   setText(levelNumber, String(run.levelIndex + 1).padStart(2, '0'));
   setText(courseName, run.level.name);
-  setText(burgerCount, String(run.burned).padStart(2, '0'));
+  setText(burnedItems, String(run.burned).padStart(2, '0'));
   setText(score, String(run.points).padStart(4, '0'));
   const percent = Math.floor(run.distance / run.level.length * 100);
   if (progress.value !== percent) progress.value = percent;
@@ -159,15 +162,15 @@ function startLevel(index) {
 }
 
 function scoreSummary() {
-  const burgers = `${run.burned} ${run.burned === 1 ? 'burger' : 'burgers'} burned`;
-  return `${burgers} · ${run.points.toLocaleString('en-US')} points`;
+  const items = `${run.burned} ${run.burned === 1 ? 'item' : 'items'} burned`;
+  return `${items} · ${run.points.toLocaleString('en-US')} points`;
 }
 
 function showEnding(ending) {
   if (ending === 'surprise') {
     setText(byId('surprise-score'), scoreSummary());
   } else {
-    setText(byId('finish-burgers'), run.burned.toLocaleString('en-US'));
+    setText(byId('finish-items'), run.burned.toLocaleString('en-US'));
     setText(byId('finish-score'), run.points.toLocaleString('en-US'));
   }
   show(ending);

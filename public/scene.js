@@ -1,4 +1,4 @@
-import { burgerInReach, FLAME_REACH, LEVELS } from './runner.js?v=11';
+import { FLAME_REACH, LEVELS, targetInReach } from './runner.js?v=16';
 
 const HEIGHT = 480;
 const GROUND = 410;
@@ -72,6 +72,38 @@ function pixelLine(ctx, color, width, points) {
       box(ctx, color, x - Math.floor(width / 2), y - Math.floor(width / 2), width, width);
     }
   }
+}
+
+function friesSprite() {
+  return sprite(19, 20, (ctx) => {
+    for (const [x, y] of [[2, 3], [5, 0], [8, 2], [11, 1], [14, 4]]) {
+      box(ctx, INK, x, y, 4, 13 - y);
+      box(ctx, '#ffb64e', x + 1, y + 1, 2, 12 - y);
+      box(ctx, '#ffe68a', x + 1, y + 1, 1, 6);
+    }
+    polygon(ctx, INK, [[0, 8], [6, 11], [13, 11], [19, 8], [16, 20], [3, 20]]);
+    polygon(ctx, '#d64c40', [[2, 10], [6, 12], [13, 12], [17, 10], [15, 19], [4, 19]]);
+    box(ctx, '#fa8b5a', 4, 13, 2, 5);
+    box(ctx, '#982d3c', 13, 13, 2, 6);
+    box(ctx, CREAM, 8, 14, 3, 3);
+  });
+}
+
+function colaSprite() {
+  return sprite(17, 23, (ctx) => {
+    const straw = [[9, 8], [12, 2], [15, 2]];
+    pixelLine(ctx, INK, 4, straw);
+    pixelLine(ctx, '#ff9765', 2, straw);
+    box(ctx, CREAM, 13, 1, 2, 2);
+    polygon(ctx, INK, [[1, 9], [16, 9], [13, 23], [4, 23]]);
+    polygon(ctx, '#2b9b9d', [[3, 10], [14, 10], [12, 22], [5, 22]]);
+    box(ctx, '#70d4c6', 5, 11, 2, 9);
+    box(ctx, '#246879', 11, 11, 2, 9);
+    box(ctx, CREAM, 7, 14, 4, 4);
+    box(ctx, INK, 0, 6, 17, 5);
+    box(ctx, '#e1f4dd', 1, 7, 15, 2);
+    box(ctx, '#7bbcb4', 2, 9, 13, 1);
+  });
 }
 
 function runnerSprite([farLeg, nearLeg, farArm, nearArm], goldenLaces = false) {
@@ -224,7 +256,9 @@ function drawRunner(ctx, images, x, feet, scale, pose) {
   ctx.drawImage(images[pose], Math.round(x - 22 * scale), Math.round(feet - 42 * scale), 44 * scale, 44 * scale);
 }
 
-function drawBurger(ctx, image, x, y, size, glowing = false) {
+function drawFood(ctx, image, x, y, size, glowing = false) {
+  const width = image.width * size;
+  const height = image.height * size;
   if (glowing) {
     const glow = ctx.createRadialGradient(x, y, 4, x, y, size * 15);
     glow.addColorStop(0, '#fff3a7ba');
@@ -232,8 +266,8 @@ function drawBurger(ctx, image, x, y, size, glowing = false) {
     glow.addColorStop(1, '#ff9c4500');
     box(ctx, glow, x - size * 16, y - size * 16, size * 32, size * 32);
   }
-  ctx.drawImage(image, Math.round(x - 10.5 * size), Math.round(y - 8 * size), 21 * size, 16 * size);
-  if (glowing) drawGlint(ctx, x + size * 9, y - size * 8, Math.max(2, 2 * size), '#ffe7a2');
+  ctx.drawImage(image, Math.round(x - width / 2), Math.round(y - height / 2), width, height);
+  if (glowing) drawGlint(ctx, x + width / 2 - size * 1.5, y - height / 2, Math.max(2, 2 * size), '#ffe7a2');
 }
 
 function drawGlint(ctx, x, y, size, color) {
@@ -261,7 +295,7 @@ function drawFire(ctx, x, y, reach, phase) {
   }
 }
 
-function drawBurst(ctx, x, y, age) {
+function drawBurst(ctx, x, y, age, points) {
   ctx.save();
   ctx.globalAlpha = Math.min(1, (0.48 - age) * 5);
   for (let bit = 0; bit < 12; bit += 1) {
@@ -273,7 +307,7 @@ function drawBurst(ctx, x, y, age) {
   ctx.font = 'bold 16px monospace';
   ctx.textAlign = 'center';
   ctx.fillStyle = CREAM;
-  ctx.fillText('+100', x, y - 25 - age * 32);
+  ctx.fillText(`+${points}`, x, y - 25 - age * 32);
   ctx.restore();
 }
 
@@ -304,9 +338,9 @@ function drawTitle(ctx, width, runner, burger) {
   }
   drawFire(ctx, x + size * 10, feet - size * 22, Math.min(size * 28, width - x - 34), .06);
   drawRunner(ctx, runner, x, feet, size, 6);
-  drawBurger(ctx, burger, target, feet - size * 22, narrow ? 1.65 : 2.25, true);
+  drawFood(ctx, burger, target, feet - size * 22, narrow ? 1.65 : 2.25, true);
   if (!narrow) {
-    drawBurger(ctx, burger, width * .92, GROUND - 29, 1.5);
+    drawFood(ctx, burger, width * .92, GROUND - 29, 1.5);
     drawGlint(ctx, target + 29, feet - size * 22 + 15, 2, '#ffc978');
   }
 }
@@ -322,6 +356,7 @@ export function createScene(canvas, onLoad) {
       });
     });
   });
+  const foodSprites = { burger, fries: friesSprite(), cola: colaSprite() };
   let width = 1100;
 
   function equipGoldenLaces() {
@@ -379,13 +414,15 @@ export function createScene(canvas, onLoad) {
       const x = project(obstacle.distance);
       if (x > -32 && x < width + 32) drawObstacle(ctx, x, obstacle);
     }
-    for (const target of run.burgers) {
+    for (const target of run.targets) {
       const x = project(target.distance);
       if (target.burned || x < -29 || x > width + 29) continue;
       const bob = Math.sin(run.time * 6 + target.distance) * 3;
-      drawBurger(ctx, burger, x, GROUND - target.height + bob, 1.8, burgerInReach(run, target));
+      drawFood(ctx, foodSprites[target.kind], x, GROUND - target.height + bob, 1.8, targetInReach(run, target));
     }
-    for (const spark of run.sparks) drawBurst(ctx, project(spark.distance), GROUND - spark.height, spark.age);
+    for (const spark of run.sparks) {
+      drawBurst(ctx, project(spark.distance), GROUND - spark.height, spark.age, spark.points);
+    }
 
     const feet = GROUND - run.lift;
     const pose = run.lift > 0 ? 6 : Math.floor(run.time * 15) % 6;
